@@ -1,10 +1,8 @@
 // Presentation - Forgot Password Screen (Step 1: Email)
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { moderateScale } from '@utils/responsive';
-import { AppButton, AppInput, AppText, ScreenContainer } from '@presentation/components';
+import { AppInput, AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import { isValidEmail } from '@utils/validation';
@@ -24,7 +22,6 @@ const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ navigation 
       return;
     }
     setEmailError('');
-    // TODO: Send OTP to email via Firebase / backend
     navigation.navigate(ScreenName.ForgotPasswordOTP, { email: email.trim() });
   }, [email, navigation]);
 
@@ -36,44 +33,14 @@ const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ navigation 
     [emailError],
   );
 
-  const handleGoBack = () => {
-    navigation.goBack();
-  };
-
-  // ─── Header ──────────────────────────────────────────
-  const headerContent = (
-    <View style={styles.header}>
-      <TouchableOpacity
-        onPress={handleGoBack}
-        style={styles.backButton}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      >
-        <Ionicons name="arrow-back" size={moderateScale(24)} color={Colors.textPrimary} />
-      </TouchableOpacity>
-      <AppText variant="h3" style={styles.headerTitle}>
-        {en.forgot_title}
-      </AppText>
-      <View style={styles.headerSpacer} />
-    </View>
-  );
-
-  // ─── Footer ──────────────────────────────────────────
-  const footerContent = (
-    <View style={styles.footer}>
-      <AppButton
-        title={en.forgot_continue}
-        onPress={handleContinue}
-        variant="primary"
-        size="lg"
-        disabled={!isFormFilled}
-      />
-    </View>
-  );
-
   return (
     <ScreenContainer
-      header={headerContent}
-      footer={footerContent}
+      isHeader
+      headerTitle={en.forgot_title}
+      isFooter
+      footerButtonTitle={en.forgot_continue}
+      onFooterButtonPress={handleContinue}
+      footerButtonDisabled={!isFormFilled}
       backgroundColor={Colors.white}
       statusBarStyle="dark-content"
       scrollable
@@ -115,22 +82,6 @@ const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ navigation 
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-  },
-  backButton: {
-    padding: Spacing.xs,
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-  },
-  headerSpacer: {
-    width: moderateScale(32),
-  },
   titleContainer: {
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.xl,
@@ -148,10 +99,6 @@ const styles = StyleSheet.create({
   hint: {
     marginTop: -Spacing.sm,
     marginLeft: Spacing.xs,
-  },
-  footer: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
   },
 });
 

@@ -26,4 +26,12 @@ export enum ScreenName {
   Search = 'Search',
   Favorites = 'Favorites',
   Profile = 'Profile',
+
+  // Profile Stack
+  ProfileMain = 'ProfileMain',
+  ChangeName = 'ChangeName',
+  ChangePassword = 'ChangePassword',
+  ChangePasswordNew = 'ChangePasswordNew',
+  ConfirmEmail = 'ConfirmEmail',
+  ConfirmEmailOTP = 'ConfirmEmailOTP',
 }

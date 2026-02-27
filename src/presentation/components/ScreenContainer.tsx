@@ -8,15 +8,63 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors } from '@commons';
+import { useNavigation } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing } from '@commons';
+import { moderateScale } from '@utils/responsive';
+import AppText from './AppText';
+import AppButton from './AppButton';
 
-interface ScreenContainerProps {
+// ─── Header props ──────────────────────────────────────
+interface DefaultHeaderProps {
+  /** Title displayed in the center of the header */
+  headerTitle?: string;
+  /** Called when the back button is pressed. Defaults to navigation.goBack() */
+  onBackPress?: () => void;
+  /** Right-side element to render (e.g. action button) */
+  headerRight?: React.ReactNode;
+}
+
+// ─── Footer props ──────────────────────────────────────
+interface DefaultFooterProps {
+  /** Button title */
+  footerButtonTitle?: string;
+  /** Called when the footer button is pressed */
+  onFooterButtonPress?: () => void;
+  /** Footer button disabled state */
+  footerButtonDisabled?: boolean;
+  /** Footer button loading state */
+  footerButtonLoading?: boolean;
+}
+
+interface ScreenContainerProps extends DefaultHeaderProps, DefaultFooterProps {
   children: React.ReactNode;
-  /** Header slot — rendered above content */
+  /**
+   * Show default header (back + title + spacer).
+   * If `true`, renders the built-in header using `headerTitle` / `onBackPress` / `headerRight`.
+   * If a ReactNode is provided, renders that custom node instead.
+   * Defaults to `false` (no header).
+   */
+  isHeader?: boolean;
+  /**
+   * Show default footer (primary button).
+   * If `true`, renders the built-in footer using `footerButtonTitle` / `onFooterButtonPress` etc.
+   * If a ReactNode is provided, renders that custom node instead.
+   * Defaults to `false` (no footer).
+   */
+  isFooter?: boolean;
+  /**
+   * @deprecated Use `isHeader` instead. Still works for backward-compat.
+   * Custom header slot — rendered above content.
+   */
   header?: React.ReactNode;
-  /** Footer slot — rendered below content, always at bottom */
+  /**
+   * @deprecated Use `isFooter` instead. Still works for backward-compat.
+   * Custom footer slot — rendered below content, always at bottom.
+   */
   footer?: React.ReactNode;
   /** Background color, defaults to Colors.background */
   backgroundColor?: string;
@@ -40,8 +88,20 @@ interface ScreenContainerProps {
 
 const ScreenContainer: React.FC<ScreenContainerProps> = ({
   children,
+  // New props
+  isHeader = false,
+  isFooter = false,
+  headerTitle,
+  onBackPress,
+  headerRight,
+  footerButtonTitle,
+  onFooterButtonPress,
+  footerButtonDisabled = false,
+  footerButtonLoading = false,
+  // Legacy props (backward-compat)
   header,
   footer,
+  // Layout props
   backgroundColor = Colors.background,
   safeTop = true,
   safeBottom = true,
@@ -53,6 +113,7 @@ const ScreenContainer: React.FC<ScreenContainerProps> = ({
   statusBarHidden = false,
 }) => {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
 
   const containerStyle: ViewStyle = {
     flex: 1,
@@ -61,6 +122,62 @@ const ScreenContainer: React.FC<ScreenContainerProps> = ({
     paddingBottom: safeBottom ? insets.bottom : 0,
   };
 
+  // ─── Resolve header ──────────────────────────────────
+  const resolveHeader = (): React.ReactNode | null => {
+    // Legacy `header` prop takes precedence if provided
+    if (header) return <View style={styles.headerZone}>{header}</View>;
+
+    // New `isHeader` prop
+    if (!isHeader) return null;
+
+    const handleBack = onBackPress ?? (() => navigation.goBack());
+
+    return (
+      <View style={styles.headerZone}>
+        <View style={styles.defaultHeader}>
+          <TouchableOpacity
+            onPress={handleBack}
+            style={styles.backButton}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="arrow-back" size={moderateScale(24)} color={Colors.textPrimary} />
+          </TouchableOpacity>
+          <AppText variant="h3" style={styles.defaultHeaderTitle}>
+            {headerTitle ?? ''}
+          </AppText>
+          <View style={styles.headerRight}>
+            {headerRight ?? <View style={styles.headerSpacer} />}
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  // ─── Resolve footer ──────────────────────────────────
+  const resolveFooter = (): React.ReactNode | null => {
+    // Legacy `footer` prop takes precedence if provided
+    if (footer) return <View style={styles.footerZone}>{footer}</View>;
+
+    // New `isFooter` prop
+    if (!isFooter) return null;
+
+    return (
+      <View style={styles.footerZone}>
+        <View style={styles.defaultFooter}>
+          <AppButton
+            title={footerButtonTitle ?? ''}
+            onPress={onFooterButtonPress ?? (() => {})}
+            variant="primary"
+            size="lg"
+            disabled={footerButtonDisabled}
+            loading={footerButtonLoading}
+          />
+        </View>
+      </View>
+    );
+  };
+
+  // ─── Content ─────────────────────────────────────────
   const renderContent = () => {
     if (scrollable) {
       return (
@@ -85,9 +202,9 @@ const ScreenContainer: React.FC<ScreenContainerProps> = ({
         hidden={statusBarHidden}
         backgroundColor={backgroundColor}
       />
-      {header && <View style={styles.header}>{header}</View>}
+      {resolveHeader()}
       {renderContent()}
-      {footer && <View style={styles.footer}>{footer}</View>}
+      {resolveFooter()}
     </View>
   );
 
@@ -112,11 +229,37 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
   },
-  header: {
+  // ── Header ───────────────────────────────────────────
+  headerZone: {
     zIndex: 10,
   },
-  footer: {
+  defaultHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+  },
+  backButton: {
+    padding: Spacing.xs,
+  },
+  defaultHeaderTitle: {
+    flex: 1,
+    textAlign: 'center',
+  },
+  headerRight: {
+    minWidth: moderateScale(32),
+    alignItems: 'flex-end',
+  },
+  headerSpacer: {
+    width: moderateScale(32),
+  },
+  // ── Footer ───────────────────────────────────────────
+  footerZone: {
     zIndex: 10,
+  },
+  defaultFooter: {
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.md,
   },
 });
 

@@ -1,12 +1,10 @@
 // Presentation - Sign Up Name Screen (Step 3: Name + Submit)
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal, ActivityIndicator, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet, Modal, ActivityIndicator, Alert } from 'react-native';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { signUpRequest, clearAuthError } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
-import { moderateScale } from '@utils/responsive';
-import { AppButton, AppInput, AppText, ScreenContainer } from '@presentation/components';
+import { AppInput, AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import en from '@locales/en.json';
@@ -24,8 +22,6 @@ const SignUpNameScreen: React.FC<SignUpNameScreenProps> = ({ navigation, route }
 
   const handleSubmit = useCallback(() => {
     if (!isFormFilled) return;
-    // Dispatch sign-up with email + password
-    // displayName will be set after account creation
     dispatch(signUpRequest(email, password));
   }, [isFormFilled, email, password, dispatch]);
 
@@ -43,45 +39,15 @@ const SignUpNameScreen: React.FC<SignUpNameScreenProps> = ({ navigation, route }
     }
   }, [error, dispatch]);
 
-  const handleGoBack = () => {
-    navigation.goBack();
-  };
-
-  // ─── Header ──────────────────────────────────────────
-  const headerContent = (
-    <View style={styles.header}>
-      <TouchableOpacity
-        onPress={handleGoBack}
-        style={styles.backButton}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      >
-        <Ionicons name="arrow-back" size={moderateScale(24)} color={Colors.textPrimary} />
-      </TouchableOpacity>
-      <AppText variant="h3" style={styles.headerTitle}>
-        {en.signup_title}
-      </AppText>
-      <View style={styles.headerSpacer} />
-    </View>
-  );
-
-  // ─── Footer ──────────────────────────────────────────
-  const footerContent = (
-    <View style={styles.footer}>
-      <AppButton
-        title={en.signup_name_submit}
-        onPress={handleSubmit}
-        variant="primary"
-        size="lg"
-        disabled={!isFormFilled}
-        loading={isLoading}
-      />
-    </View>
-  );
-
   return (
     <ScreenContainer
-      header={headerContent}
-      footer={footerContent}
+      isHeader
+      isFooter
+      headerTitle={en.signup_title}
+      footerButtonTitle={en.signup_name_submit}
+      onFooterButtonPress={handleSubmit}
+      footerButtonDisabled={!isFormFilled}
+      footerButtonLoading={isLoading}
       backgroundColor={Colors.white}
       statusBarStyle="dark-content"
       scrollable
@@ -127,22 +93,6 @@ const SignUpNameScreen: React.FC<SignUpNameScreenProps> = ({ navigation, route }
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-  },
-  backButton: {
-    padding: Spacing.xs,
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-  },
-  headerSpacer: {
-    width: moderateScale(32),
-  },
   titleContainer: {
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.xl,
@@ -160,10 +110,6 @@ const styles = StyleSheet.create({
   hint: {
     marginTop: -Spacing.sm,
     marginLeft: Spacing.xs,
-  },
-  footer: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
   },
   loadingOverlay: {
     flex: 1,

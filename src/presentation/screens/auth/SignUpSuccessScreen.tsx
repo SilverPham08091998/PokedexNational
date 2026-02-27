@@ -4,7 +4,7 @@ import { View, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing } from '@commons';
 import { wp, moderateScale } from '@utils/responsive';
-import { AppButton, AppText, ScreenContainer } from '@presentation/components';
+import { AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import NavigationService from '@presentation/navigation/NavigationService';
@@ -43,21 +43,11 @@ const SignUpSuccessScreen: React.FC<SignUpSuccessScreenProps> = () => {
     NavigationService.reset(ScreenName.Main);
   };
 
-  // ─── Footer ──────────────────────────────────────────
-  const footerContent = (
-    <View style={styles.footer}>
-      <AppButton
-        title={en.signup_success_continue}
-        onPress={handleContinue}
-        variant="primary"
-        size="lg"
-      />
-    </View>
-  );
-
   return (
     <ScreenContainer
-      footer={footerContent}
+      isFooter
+      footerButtonTitle={en.signup_success_continue}
+      onFooterButtonPress={handleContinue}
       backgroundColor={Colors.white}
       statusBarStyle="dark-content"
     >
@@ -127,10 +117,6 @@ const styles = StyleSheet.create({
   },
   description: {
     paddingHorizontal: Spacing.md,
-  },
-  footer: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
   },
 });
 

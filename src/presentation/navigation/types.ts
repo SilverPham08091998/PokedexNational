@@ -31,6 +31,15 @@ export type MainTabParamList = {
   [ScreenName.Profile]: undefined;
 };
 
+export type ProfileStackParamList = {
+  [ScreenName.ProfileMain]: undefined;
+  [ScreenName.ChangeName]: undefined;
+  [ScreenName.ChangePassword]: undefined;
+  [ScreenName.ChangePasswordNew]: { currentPassword: string };
+  [ScreenName.ConfirmEmail]: undefined;
+  [ScreenName.ConfirmEmailOTP]: { email: string };
+};
+
 // ─── Screen Props ─────────────────────────────────────────────
 // Root
 export type RootScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<
@@ -48,4 +57,13 @@ export type AuthScreenProps<T extends keyof AuthStackParamList> = CompositeScree
 export type MainTabScreenProps<T extends keyof MainTabParamList> = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, T>,
   NativeStackScreenProps<RootStackParamList>
+>;
+
+// Profile stack — nested inside Main tab
+export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> = CompositeScreenProps<
+  NativeStackScreenProps<ProfileStackParamList, T>,
+  CompositeScreenProps<
+    BottomTabScreenProps<MainTabParamList>,
+    NativeStackScreenProps<RootStackParamList>
+  >
 >;
