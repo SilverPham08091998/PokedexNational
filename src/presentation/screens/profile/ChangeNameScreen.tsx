@@ -1,9 +1,15 @@
 // Presentation - Change Name Screen
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useAppSelector } from '@lib/hooks';
 import { Colors, Spacing } from '@commons';
-import { AppInput, AppText, ScreenContainer } from '@presentation/components';
+import {
+  AppInput,
+  AppText,
+  ScreenContainer,
+  GlobalConfirm,
+  GlobalError,
+} from '@presentation/components';
 import { ProfileStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import en from '@locales/en.json';
@@ -23,9 +29,15 @@ const ChangeNameScreen: React.FC<Props> = ({ navigation }) => {
 
     try {
       // TODO: call Firebase updateProfile({ displayName: name.trim() })
-      Alert.alert('', en.change_name_success, [{ text: 'OK', onPress: () => navigation.goBack() }]);
+      GlobalConfirm.show({
+        title: en.change_name_success,
+        icon: 'checkmark-circle-outline',
+        iconColor: Colors.success,
+        okText: 'OK',
+        onOk: () => navigation.goBack(),
+      });
     } catch {
-      Alert.alert('Error', 'Failed to update name.');
+      GlobalError.show({ message: 'Failed to update name.' });
     } finally {
       setIsLoading(false);
     }

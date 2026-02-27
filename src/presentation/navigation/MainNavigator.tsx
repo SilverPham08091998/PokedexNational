@@ -4,9 +4,12 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { MainTabParamList } from './types';
 import { ScreenName } from './screenName';
-import { HomeScreen, SearchScreen, FavoritesScreen } from '@presentation/screens/main';
+import HomeNavigator from './HomeNavigator';
+import RegionNavigator from './RegionNavigator';
+import FavoritesNavigator from './FavoritesNavigator';
 import ProfileNavigator from './ProfileNavigator';
 import { Colors } from '@commons';
+import en from '@locales/en.json';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -17,8 +20,8 @@ const getTabBarIcon = (routeName: string, focused: boolean, color: string, size:
     case ScreenName.Home:
       iconName = focused ? 'home' : 'home-outline';
       break;
-    case ScreenName.Search:
-      iconName = focused ? 'search' : 'search-outline';
+    case ScreenName.Region:
+      iconName = focused ? 'map' : 'map-outline';
       break;
     case ScreenName.Favorites:
       iconName = focused ? 'heart' : 'heart-outline';
@@ -54,10 +57,26 @@ const MainNavigator: React.FC = () => {
         },
       })}
     >
-      <Tab.Screen name={ScreenName.Home} component={HomeScreen} />
-      <Tab.Screen name={ScreenName.Search} component={SearchScreen} />
-      <Tab.Screen name={ScreenName.Favorites} component={FavoritesScreen} />
-      <Tab.Screen name={ScreenName.Profile} component={ProfileNavigator} />
+      <Tab.Screen
+        name={ScreenName.Home}
+        component={HomeNavigator}
+        options={{ tabBarLabel: en.home }}
+      />
+      <Tab.Screen
+        name={ScreenName.Region}
+        component={RegionNavigator}
+        options={{ tabBarLabel: en.region }}
+      />
+      <Tab.Screen
+        name={ScreenName.Favorites}
+        component={FavoritesNavigator}
+        options={{ tabBarLabel: en.favorites }}
+      />
+      <Tab.Screen
+        name={ScreenName.Profile}
+        component={ProfileNavigator}
+        options={{ tabBarLabel: en.profile }}
+      />
     </Tab.Navigator>
   );
 };

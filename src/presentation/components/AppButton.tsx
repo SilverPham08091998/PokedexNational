@@ -1,15 +1,11 @@
-import React from 'react';
-import {
-  TouchableOpacity,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  ActivityIndicator,
-  StyleProp,
-} from 'react-native';
+import React, { useCallback } from 'react';
+import { StyleSheet, ViewStyle, TextStyle, ActivityIndicator, StyleProp } from 'react-native';
+import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { Colors, Spacing } from '@commons';
 import { fp, moderateScale } from '@utils/responsive';
 import AppText from './AppText';
+
+const AnimatedPressable = Animated.createAnimatedComponent(require('react-native').Pressable);
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -81,18 +77,33 @@ const AppButton: React.FC<AppButtonProps> = ({
 }) => {
   const variantStyle = VARIANT_STYLES[variant];
   const sizeStyle = SIZE_STYLES[size];
+  const scale = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePressIn = useCallback(() => {
+    scale.value = withSpring(0.96, { damping: 15, stiffness: 400 });
+  }, [scale]);
+
+  const handlePressOut = useCallback(() => {
+    scale.value = withSpring(1, { damping: 15, stiffness: 400 });
+  }, [scale]);
 
   return (
-    <TouchableOpacity
+    <AnimatedPressable
       onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
       disabled={disabled || loading}
-      activeOpacity={0.7}
       style={[
         styles.base,
         variantStyle.container,
         sizeStyle.container,
         fullWidth && styles.fullWidth,
         disabled && styles.disabled,
+        animatedStyle,
         style,
       ]}
     >
@@ -110,7 +121,7 @@ const AppButton: React.FC<AppButtonProps> = ({
           {rightIcon}
         </>
       )}
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
 

@@ -1,10 +1,17 @@
 // Presentation - Login Email Screen (Email + Password Form)
 import React, { useState, useMemo, useCallback, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal, ActivityIndicator, Alert } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { signInRequest, clearAuthError } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
-import { AppInput, AppText, ScreenContainer } from '@presentation/components';
+import {
+  AppInput,
+  AppText,
+  ScreenContainer,
+  GlobalLoading,
+  GlobalConfirm,
+  GlobalError,
+} from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import { isValidEmail, isValidPassword } from '@utils/validation';
@@ -57,6 +64,15 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
     }
   }, [email, password, dispatch]);
 
+  // ─── Show / hide loading overlay with redux isLoading ─
+  React.useEffect(() => {
+    if (isLoading) {
+      GlobalLoading.show();
+    } else {
+      GlobalLoading.hide();
+    }
+  }, [isLoading]);
+
   // ─── Handle auth result ──────────────────────────────
   React.useEffect(() => {
     if (isAuthenticated && credentialsRef.current) {
@@ -65,25 +81,19 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
 
       // If biometric is available but NOT yet enabled, offer enrollment
       if (isAvailable && !isEnabled) {
-        Alert.alert(
-          en.biometric_enable_title.replace('{biometry}', biometryLabel),
-          en.biometric_enable_desc.replace('{biometry}', biometryLabel),
-          [
-            {
-              text: en.biometric_not_now,
-              style: 'cancel',
-              onPress: () => navigation.navigate(ScreenName.LoginSuccess),
-            },
-            {
-              text: en.biometric_enable,
-              onPress: async () => {
-                await enableBiometric(creds.email, creds.password);
-                credentialsRef.current = null;
-                navigation.navigate(ScreenName.LoginSuccess);
-              },
-            },
-          ],
-        );
+        GlobalConfirm.show({
+          title: en.biometric_enable_title.replace('{biometry}', biometryLabel),
+          message: en.biometric_enable_desc.replace('{biometry}', biometryLabel),
+          cancelText: en.biometric_not_now,
+          okText: en.biometric_enable,
+          icon: 'finger-print',
+          onCancel: () => navigation.navigate(ScreenName.LoginSuccess),
+          onOk: async () => {
+            await enableBiometric(creds.email, creds.password);
+            credentialsRef.current = null;
+            navigation.navigate(ScreenName.LoginSuccess);
+          },
+        });
       } else {
         credentialsRef.current = null;
         navigation.navigate(ScreenName.LoginSuccess);
@@ -93,7 +103,7 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
 
   React.useEffect(() => {
     if (error) {
-      Alert.alert('Error', error);
+      GlobalError.show({ message: error });
       dispatch(clearAuthError());
     }
   }, [error, dispatch]);
@@ -180,13 +190,6 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
           </AppText>
         </TouchableOpacity>
       </View>
-
-      {/* Loading overlay */}
-      <Modal visible={isLoading} transparent animationType="fade">
-        <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color={Colors.white} />
-        </View>
-      </Modal>
     </ScreenContainer>
   );
 };
@@ -206,12 +209,6 @@ const styles = StyleSheet.create({
   forgotButton: {
     alignSelf: 'flex-end',
     marginTop: -Spacing.sm,
-  },
-  loadingOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
 

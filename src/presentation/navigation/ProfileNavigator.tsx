@@ -3,8 +3,8 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ProfileStackParamList } from './types';
 import { ScreenName } from './screenName';
-import { ProfileScreen } from '@presentation/screens/main';
 import {
+  ProfileScreen,
   ChangeNameScreen,
   ChangePasswordScreen,
   ChangePasswordNewScreen,

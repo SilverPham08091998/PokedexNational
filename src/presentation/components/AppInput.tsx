@@ -8,8 +8,14 @@ import {
   TextStyle,
   StyleProp,
   TextInputProps,
-  Animated,
 } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  interpolateColor,
+  Easing,
+} from 'react-native-reanimated';
 import { Colors, Spacing, Typography } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import { Ionicons } from '@expo/vector-icons';
@@ -53,42 +59,42 @@ const AppInput: React.FC<AppInputProps> = ({
 }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [isSecure, setIsSecure] = useState(isPassword);
-  const [borderAnim] = useState(new Animated.Value(0));
+  const focusProgress = useSharedValue(0);
+
+  const animatedBorderStyle = useAnimatedStyle(() => {
+    const borderCol = error
+      ? Colors.error
+      : interpolateColor(focusProgress.value, [0, 1], [Colors.border, Colors.secondary]);
+    return { borderColor: borderCol };
+  });
 
   const handleFocus = useCallback(
     (e: Parameters<NonNullable<TextInputProps['onFocus']>>[0]) => {
       setIsFocused(true);
-      Animated.timing(borderAnim, {
-        toValue: 1,
-        duration: 200,
-        useNativeDriver: false,
-      }).start();
+      focusProgress.value = withTiming(1, {
+        duration: 250,
+        easing: Easing.out(Easing.cubic),
+      });
       onFocus?.(e);
     },
-    [borderAnim, onFocus],
+    [focusProgress, onFocus],
   );
 
   const handleBlur = useCallback(
     (e: Parameters<NonNullable<TextInputProps['onBlur']>>[0]) => {
       setIsFocused(false);
-      Animated.timing(borderAnim, {
-        toValue: 0,
+      focusProgress.value = withTiming(0, {
         duration: 200,
-        useNativeDriver: false,
-      }).start();
+        easing: Easing.in(Easing.cubic),
+      });
       onBlur?.(e);
     },
-    [borderAnim, onBlur],
+    [focusProgress, onBlur],
   );
 
   const toggleSecure = useCallback(() => {
     setIsSecure((prev) => !prev);
   }, []);
-
-  const borderColor = borderAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [error ? Colors.error : Colors.border, error ? Colors.error : Colors.secondary],
-  });
 
   const renderRightIcon = () => {
     if (isPassword) {
@@ -138,7 +144,7 @@ const AppInput: React.FC<AppInputProps> = ({
       <Animated.View
         style={[
           styles.inputContainer,
-          { borderColor },
+          animatedBorderStyle,
           isFocused && styles.inputContainerFocused,
           error ? styles.inputContainerError : undefined,
           disabled && styles.inputContainerDisabled,

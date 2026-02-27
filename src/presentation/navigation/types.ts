@@ -26,9 +26,25 @@ export type AuthStackParamList = {
 
 export type MainTabParamList = {
   [ScreenName.Home]: undefined;
-  [ScreenName.Search]: undefined;
+  [ScreenName.Region]: undefined;
   [ScreenName.Favorites]: undefined;
   [ScreenName.Profile]: undefined;
+};
+
+export type HomeStackParamList = {
+  [ScreenName.HomeMain]: undefined;
+  [ScreenName.HomePokemonDetail]: { pokemonId: number };
+};
+
+export type RegionStackParamList = {
+  [ScreenName.RegionMain]: undefined;
+  [ScreenName.RegionPokemon]: { regionId: number; regionName: string };
+  [ScreenName.RegionPokemonDetail]: { pokemonId: number };
+};
+
+export type FavoritesStackParamList = {
+  [ScreenName.FavoritesMain]: undefined;
+  [ScreenName.FavoritesPokemonDetail]: { pokemonId: number };
 };
 
 export type ProfileStackParamList = {
@@ -58,6 +74,34 @@ export type MainTabScreenProps<T extends keyof MainTabParamList> = CompositeScre
   BottomTabScreenProps<MainTabParamList, T>,
   NativeStackScreenProps<RootStackParamList>
 >;
+
+// Home stack — nested inside Main tab
+export type HomeStackScreenProps<T extends keyof HomeStackParamList> = CompositeScreenProps<
+  NativeStackScreenProps<HomeStackParamList, T>,
+  CompositeScreenProps<
+    BottomTabScreenProps<MainTabParamList>,
+    NativeStackScreenProps<RootStackParamList>
+  >
+>;
+
+// Region stack — nested inside Main tab
+export type RegionStackScreenProps<T extends keyof RegionStackParamList> = CompositeScreenProps<
+  NativeStackScreenProps<RegionStackParamList, T>,
+  CompositeScreenProps<
+    BottomTabScreenProps<MainTabParamList>,
+    NativeStackScreenProps<RootStackParamList>
+  >
+>;
+
+// Favorites stack — nested inside Main tab
+export type FavoritesStackScreenProps<T extends keyof FavoritesStackParamList> =
+  CompositeScreenProps<
+    NativeStackScreenProps<FavoritesStackParamList, T>,
+    CompositeScreenProps<
+      BottomTabScreenProps<MainTabParamList>,
+      NativeStackScreenProps<RootStackParamList>
+    >
+  >;
 
 // Profile stack — nested inside Main tab
 export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> = CompositeScreenProps<

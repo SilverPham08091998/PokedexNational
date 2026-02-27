@@ -1,10 +1,16 @@
 // Presentation - Sign Up Name Screen (Step 3: Name + Submit)
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, StyleSheet, Modal, ActivityIndicator, Alert } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { signUpRequest, clearAuthError } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
-import { AppInput, AppText, ScreenContainer } from '@presentation/components';
+import {
+  AppInput,
+  AppText,
+  ScreenContainer,
+  GlobalLoading,
+  GlobalError,
+} from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import en from '@locales/en.json';
@@ -34,10 +40,19 @@ const SignUpNameScreen: React.FC<SignUpNameScreenProps> = ({ navigation, route }
 
   React.useEffect(() => {
     if (error) {
-      Alert.alert('Error', error);
+      GlobalError.show({ message: error });
       dispatch(clearAuthError());
     }
   }, [error, dispatch]);
+
+  // Show/hide loading overlay
+  React.useEffect(() => {
+    if (isLoading) {
+      GlobalLoading.show();
+    } else {
+      GlobalLoading.hide();
+    }
+  }, [isLoading]);
 
   return (
     <ScreenContainer
@@ -81,13 +96,6 @@ const SignUpNameScreen: React.FC<SignUpNameScreenProps> = ({ navigation, route }
           {en.signup_name_hint}
         </AppText>
       </View>
-
-      {/* Loading overlay */}
-      <Modal visible={isLoading} transparent animationType="fade">
-        <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color={Colors.white} />
-        </View>
-      </Modal>
     </ScreenContainer>
   );
 };
@@ -110,12 +118,6 @@ const styles = StyleSheet.create({
   hint: {
     marginTop: -Spacing.sm,
     marginLeft: Spacing.xs,
-  },
-  loadingOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
 

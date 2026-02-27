@@ -9,6 +9,7 @@
   "dont_have_account": "Chưa có tài khoản?",
   "already_have_account": "Đã có tài khoản?",
   "home": "Trang chủ",
+  "region": "Vùng",
   "search": "Tìm kiếm",
   "favorites": "Yêu thích",
   "profile": "Hồ sơ",
@@ -144,5 +145,33 @@
   "confirm_email_otp_resend": "Gửi lại sau {seconds}s",
   "confirm_email_otp_resend_now": "Gửi lại ngay",
   "confirm_email_otp_continue": "Xác minh",
-  "confirm_email_success": "Đã xác minh e-mail thành công!"
+  "confirm_email_success": "Đã xác minh e-mail thành công!",
+
+  "home_title": "Pokédex",
+  "home_desc": "Chọn một vùng để khám phá",
+  "home_pokemon_loaded": "{count} Pokémon đã tải",
+  "loading_more_pokemon": "Đang tải thêm Pokémon…",
+  "region_title": "Vùng miền",
+  "region_desc": "Chọn một vùng để khám phá",
+  "region_generation": "Thế hệ {gen}",
+  "region_pokemon_count": "{count} Pokémon",
+  "loading_pokemon": "Đang tải Pokémon…",
+  "no_pokemon_found": "Không tìm thấy Pokémon",
+
+  "search_title": "Tìm kiếm",
+  "search_placeholder": "Tìm theo tên, số hoặc loại",
+  "search_empty_hint": "Nhập tên, số hoặc loại Pokémon để tìm kiếm",
+
+  "favorites_title": "Yêu thích",
+  "favorites_count": "{count} Pokémon",
+  "favorites_empty_title": "Chưa có yêu thích",
+  "favorites_empty_desc": "Nhấn biểu tượng trái tim trên bất kỳ Pokémon nào để thêm vào danh sách yêu thích!",
+
+  "pokemon_about": "Giới thiệu",
+  "pokemon_height": "Chiều cao",
+  "pokemon_weight": "Cân nặng",
+  "pokemon_total": "Tổng",
+  "pokemon_abilities": "Khả năng",
+  "pokemon_stats": "Chỉ số cơ bản",
+  "pokemon_weaknesses": "Điểm yếu"
 }

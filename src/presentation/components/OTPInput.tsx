@@ -10,9 +10,56 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withSequence,
+} from 'react-native-reanimated';
 import { Colors, Spacing } from '@commons';
 import { moderateScale, fp } from '@utils/responsive';
 import AppText from './AppText';
+
+// ─── Animated OTP Digit Cell ──────────────────────────
+interface DigitCellProps {
+  digit: string;
+  focused: boolean;
+}
+
+const DigitCell: React.FC<DigitCellProps> = ({ digit, focused }) => {
+  const cellScale = useSharedValue(1);
+  const prevDigit = useRef('');
+
+  useEffect(() => {
+    if (digit.length === 1 && prevDigit.current === '') {
+      // Bounce on fill
+      cellScale.value = withSequence(
+        withSpring(1.15, { damping: 6, stiffness: 500 }),
+        withSpring(1, { damping: 10, stiffness: 300 }),
+      );
+    }
+    prevDigit.current = digit;
+  }, [digit, cellScale]);
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: cellScale.value }],
+  }));
+
+  return (
+    <Animated.View style={[styles.otpCellWrap, animStyle]}>
+      <TextInput
+        style={[
+          styles.otpInput,
+          digit.length > 0 && styles.otpInputFilled,
+          focused && styles.otpInputFocused,
+        ]}
+        value={digit}
+        editable={false}
+        pointerEvents="none"
+      />
+    </Animated.View>
+  );
+};
 
 interface OTPInputProps {
   /** Number of OTP digits, default 6 */
@@ -126,22 +173,35 @@ const OTPInput: React.FC<OTPInputProps> = ({
     <View style={style}>
       {/* OTP digit inputs */}
       <View style={styles.otpContainer}>
-        {otp.map((digit, index) => (
-          <TextInput
-            key={index}
-            ref={(ref) => {
-              inputRefs.current[index] = ref;
-            }}
-            style={[styles.otpInput, digit.length > 0 && styles.otpInputFilled]}
-            value={digit}
-            onChangeText={(text) => handleOtpChange(text, index)}
-            onKeyPress={(e) => handleKeyPress(e, index)}
-            keyboardType="number-pad"
-            maxLength={1}
-            selectTextOnFocus
-            textContentType="oneTimeCode"
-          />
-        ))}
+        {otp.map((digit, index) => {
+          const isFocused =
+            index === otp.findIndex((d) => d === '') ||
+            (otp.every((d) => d.length === 1) && index === length - 1);
+          return (
+            <TouchableOpacity
+              key={index}
+              activeOpacity={0.8}
+              onPress={() => inputRefs.current[index]?.focus()}
+            >
+              <DigitCell digit={digit} focused={isFocused} />
+              {/* Hidden real input for keyboard */}
+              <TextInput
+                ref={(ref) => {
+                  inputRefs.current[index] = ref;
+                }}
+                style={styles.hiddenInput}
+                value={digit}
+                onChangeText={(text) => handleOtpChange(text, index)}
+                onKeyPress={(e) => handleKeyPress(e, index)}
+                keyboardType="number-pad"
+                maxLength={1}
+                selectTextOnFocus
+                textContentType="oneTimeCode"
+                caretHidden
+              />
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Resend timer */}
@@ -191,6 +251,19 @@ const styles = StyleSheet.create({
   otpInputFilled: {
     borderColor: Colors.secondary,
     backgroundColor: Colors.white,
+  },
+  otpInputFocused: {
+    borderColor: Colors.primary,
+    backgroundColor: Colors.white,
+  },
+  otpCellWrap: {
+    // wrapper for Animated.View scale
+  },
+  hiddenInput: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    opacity: 0,
   },
   resendContainer: {
     alignItems: 'center',

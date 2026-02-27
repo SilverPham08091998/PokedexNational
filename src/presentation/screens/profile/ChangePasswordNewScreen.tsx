@@ -1,8 +1,14 @@
 // Presentation - Change Password New Screen (Step 2: New + Confirm password)
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { AppInput, AppText, ScreenContainer } from '@presentation/components';
+import {
+  AppInput,
+  AppText,
+  ScreenContainer,
+  GlobalConfirm,
+  GlobalError,
+} from '@presentation/components';
 import { ProfileStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import { isValidPassword } from '@utils/validation';
@@ -34,14 +40,15 @@ const ChangePasswordNewScreen: React.FC<Props> = ({ navigation, route }) => {
     try {
       // Re-auth with currentPassword, then updatePassword(newPassword)
       void currentPassword; // will be used in Firebase re-auth implementation
-      Alert.alert('', en.change_password_success, [
-        {
-          text: 'OK',
-          onPress: () => navigation.popTo(ScreenName.ProfileMain),
-        },
-      ]);
+      GlobalConfirm.show({
+        title: en.change_password_success,
+        icon: 'checkmark-circle-outline',
+        iconColor: Colors.success,
+        okText: 'OK',
+        onOk: () => navigation.popTo(ScreenName.ProfileMain),
+      });
     } catch {
-      Alert.alert('Error', en.change_password_error_wrong);
+      GlobalError.show({ message: en.change_password_error_wrong });
     } finally {
       setIsLoading(false);
     }

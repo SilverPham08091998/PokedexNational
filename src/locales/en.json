@@ -9,6 +9,7 @@
   "dont_have_account": "Don't have an account?",
   "already_have_account": "Already have an account?",
   "home": "Home",
+  "region": "Region",
   "search": "Search",
   "favorites": "Favorites",
   "profile": "Profile",
@@ -144,5 +145,33 @@
   "confirm_email_otp_resend": "Resend in {seconds}s",
   "confirm_email_otp_resend_now": "Resend now",
   "confirm_email_otp_continue": "Verify",
-  "confirm_email_success": "E-mail verified successfully!"
+  "confirm_email_success": "E-mail verified successfully!",
+
+  "home_title": "Pokédex",
+  "home_desc": "Choose a region to explore",
+  "home_pokemon_loaded": "{count} Pokémon loaded",
+  "loading_more_pokemon": "Loading more Pokémon…",
+  "region_title": "Regions",
+  "region_desc": "Choose a region to explore",
+  "region_generation": "Generation {gen}",
+  "region_pokemon_count": "{count} Pokémon",
+  "loading_pokemon": "Loading Pokémon…",
+  "no_pokemon_found": "No Pokémon found",
+
+  "search_title": "Search",
+  "search_placeholder": "Search by name, number or type",
+  "search_empty_hint": "Type a Pokémon name, number or type to search",
+
+  "favorites_title": "Favorites",
+  "favorites_count": "{count} Pokémon",
+  "favorites_empty_title": "No favorites yet",
+  "favorites_empty_desc": "Tap the heart icon on any Pokémon to add it to your favorites!",
+
+  "pokemon_about": "About",
+  "pokemon_height": "Height",
+  "pokemon_weight": "Weight",
+  "pokemon_total": "Total",
+  "pokemon_abilities": "Abilities",
+  "pokemon_stats": "Base Stats",
+  "pokemon_weaknesses": "Weaknesses"
 }

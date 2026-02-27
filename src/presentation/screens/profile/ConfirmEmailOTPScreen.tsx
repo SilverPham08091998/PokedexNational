@@ -1,8 +1,14 @@
 // Presentation - Confirm Email OTP Screen (Enter 6-digit code)
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { AppText, OTPInput, ScreenContainer } from '@presentation/components';
+import {
+  AppText,
+  OTPInput,
+  ScreenContainer,
+  GlobalConfirm,
+  GlobalError,
+} from '@presentation/components';
 import { ProfileStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import en from '@locales/en.json';
@@ -31,14 +37,15 @@ const ConfirmEmailOTPScreen: React.FC<Props> = ({ navigation, route }) => {
 
     try {
       void otpCode; // will be used for backend verification
-      Alert.alert('', en.confirm_email_success, [
-        {
-          text: 'OK',
-          onPress: () => navigation.popTo(ScreenName.ProfileMain),
-        },
-      ]);
+      GlobalConfirm.show({
+        title: en.confirm_email_success,
+        icon: 'checkmark-circle-outline',
+        iconColor: Colors.success,
+        okText: 'OK',
+        onOk: () => navigation.popTo(ScreenName.ProfileMain),
+      });
     } catch {
-      Alert.alert('Error', 'Verification failed.');
+      GlobalError.show({ message: 'Verification failed.' });
     } finally {
       setIsLoading(false);
     }

@@ -23,9 +23,22 @@ export enum ScreenName {
 
   // Main Tabs
   Home = 'Home',
-  Search = 'Search',
+  Region = 'Region',
   Favorites = 'Favorites',
   Profile = 'Profile',
+
+  // Home Stack (All Pokémon grid → Detail)
+  HomeMain = 'HomeMain',
+  HomePokemonDetail = 'HomePokemonDetail',
+
+  // Region Stack (Region list → Pokémon grid → Detail)
+  RegionMain = 'RegionMain',
+  RegionPokemon = 'RegionPokemon',
+  RegionPokemonDetail = 'RegionPokemonDetail',
+
+  // Favorites Stack (Favorites grid → Detail)
+  FavoritesMain = 'FavoritesMain',
+  FavoritesPokemonDetail = 'FavoritesPokemonDetail',
 
   // Profile Stack
   ProfileMain = 'ProfileMain',

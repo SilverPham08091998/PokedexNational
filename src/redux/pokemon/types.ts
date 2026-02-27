@@ -1,0 +1,33 @@
+// Redux - Pokemon Action Types
+export enum PokemonActionTypes {
+  // Fetch Pokémon by region
+  FETCH_POKEMON_REQUEST = 'pokemon/FETCH_POKEMON_REQUEST',
+  FETCH_POKEMON_SUCCESS = 'pokemon/FETCH_POKEMON_SUCCESS',
+  FETCH_POKEMON_FAILURE = 'pokemon/FETCH_POKEMON_FAILURE',
+
+  // Fetch Pokémon detail
+  FETCH_POKEMON_DETAIL_REQUEST = 'pokemon/FETCH_POKEMON_DETAIL_REQUEST',
+  FETCH_POKEMON_DETAIL_SUCCESS = 'pokemon/FETCH_POKEMON_DETAIL_SUCCESS',
+  FETCH_POKEMON_DETAIL_FAILURE = 'pokemon/FETCH_POKEMON_DETAIL_FAILURE',
+
+  // Favorites
+  TOGGLE_FAVORITE = 'pokemon/TOGGLE_FAVORITE',
+  LOAD_FAVORITES = 'pokemon/LOAD_FAVORITES',
+  SET_FAVORITES = 'pokemon/SET_FAVORITES',
+
+  // Filters
+  SET_TYPE_FILTER = 'pokemon/SET_TYPE_FILTER',
+  SET_SORT_ORDER = 'pokemon/SET_SORT_ORDER',
+  CLEAR_FILTERS = 'pokemon/CLEAR_FILTERS',
+
+  // Search
+  SET_SEARCH_QUERY = 'pokemon/SET_SEARCH_QUERY',
+
+  // Selected region
+  SET_SELECTED_REGION = 'pokemon/SET_SELECTED_REGION',
+
+  // Clear
+  CLEAR_POKEMON_ERROR = 'pokemon/CLEAR_POKEMON_ERROR',
+}
+
+export type SortOrder = 'number_asc' | 'number_desc' | 'name_asc' | 'name_desc';
