@@ -5,13 +5,21 @@ import { SignInWithEmailUseCase } from '@application/usecases/SignInWithEmailUse
 import { SignUpWithEmailUseCase } from '@application/usecases/SignUpWithEmailUseCase';
 import { SignInWithGoogleUseCase } from '@application/usecases/SignInWithGoogleUseCase';
 import { SignOutUseCase } from '@application/usecases/SignOutUseCase';
+import { GetPokemonListUseCase } from '@application/usecases/GetPokemonListUseCase';
+import { GetPokemonDetailUseCase } from '@application/usecases/GetPokemonDetailUseCase';
+import { SearchPokemonUseCase } from '@application/usecases/SearchPokemonUseCase';
 
 // Repositories
 const authRepository = new FirebaseAuthRepository();
-export const pokemonRepository = new PokeAPIRepository();
+const pokemonRepository = new PokeAPIRepository();
 
-// Use Cases
+// Auth Use Cases
 export const signInWithEmailUseCase = new SignInWithEmailUseCase(authRepository);
 export const signUpWithEmailUseCase = new SignUpWithEmailUseCase(authRepository);
 export const signInWithGoogleUseCase = new SignInWithGoogleUseCase(authRepository);
 export const signOutUseCase = new SignOutUseCase(authRepository);
+
+// Pokemon Use Cases
+export const getPokemonListUseCase = new GetPokemonListUseCase(pokemonRepository);
+export const getPokemonDetailUseCase = new GetPokemonDetailUseCase(pokemonRepository);
+export const searchPokemonUseCase = new SearchPokemonUseCase(pokemonRepository);

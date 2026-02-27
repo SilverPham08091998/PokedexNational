@@ -1,8 +1,8 @@
-// Redux - Pokemon Saga
+// Redux - Pokemon Saga (uses Application Use Cases)
 import { call, put, takeLatest, select } from 'redux-saga/effects';
 import { REGIONS } from '@domain/entities/Region';
 import { PokemonListItem, Pokemon } from '@domain/entities/Pokemon';
-import { pokemonRepository } from '@di/container';
+import { getPokemonListUseCase, getPokemonDetailUseCase } from '@di/container';
 import { PokemonActionTypes } from './types';
 import {
   fetchPokemonSuccess,
@@ -45,8 +45,9 @@ function* fetchPokemonSaga(action: ReturnType<typeof fetchPokemonRequest>) {
     const region = REGIONS.find((r) => r.startId === startId && r.endId === endId);
     const regionId = region?.id ?? 0;
 
+    // Call through Use Case (clean architecture)
     const pokemon: PokemonListItem[] = yield call(
-      [pokemonRepository, pokemonRepository.getPokemonByRange],
+      [getPokemonListUseCase, getPokemonListUseCase.execute],
       startId,
       endId,
     );
@@ -60,8 +61,9 @@ function* fetchPokemonSaga(action: ReturnType<typeof fetchPokemonRequest>) {
 
 function* fetchPokemonDetailSaga(action: { type: string; payload: number }) {
   try {
+    // Call through Use Case (clean architecture)
     const pokemon: Pokemon = yield call(
-      [pokemonRepository, pokemonRepository.getPokemonDetail],
+      [getPokemonDetailUseCase, getPokemonDetailUseCase.execute],
       action.payload,
     );
     yield put(fetchPokemonDetailSuccess(pokemon));

@@ -6,11 +6,12 @@ import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { signInGoogleRequest, clearAuthError, biometricSignInRequest } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
 import { wp, moderateScale } from '@utils/responsive';
-import { AppButton, AppText, ScreenContainer } from '@presentation/components';
+import { AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import { useBiometricAuth } from '@presentation/hooks';
 import en from '@locales/en.json';
+import SocialLoginSection from './SocialLoginSection';
 
 type SignInScreenProps = AuthScreenProps<ScreenName.SignIn>;
 
@@ -35,25 +36,7 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
     }
   }, [error, dispatch]);
 
-  const handleGoogleSignIn = () => {
-    dispatch(signInGoogleRequest());
-  };
-
-  const handleAppleSignIn = () => {
-    // TODO: Implement Apple sign-in
-  };
-
-  const handleEmailSignIn = () => {
-    navigation.navigate(ScreenName.LoginEmail);
-  };
-
-  const handleBiometricSignIn = () => {
-    dispatch(biometricSignInRequest());
-  };
-
-  const handleGoBack = () => {
-    navigation.goBack();
-  };
+  const handleGoBack = () => navigation.goBack();
 
   // ─── Header ──────────────────────────────────────────
   const headerContent = (
@@ -105,67 +88,15 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
       </View>
 
       {/* Social login buttons */}
-      <View style={styles.socialContainer}>
-        <AppButton
-          title={en.login_continue_apple}
-          onPress={handleAppleSignIn}
-          variant="outline"
-          size="lg"
-          leftIcon={
-            <Ionicons name="logo-apple" size={moderateScale(20)} color={Colors.textPrimary} />
-          }
-          style={styles.socialButton}
-          textStyle={styles.socialButtonText}
-        />
-
-        <AppButton
-          title={en.login_continue_google}
-          onPress={handleGoogleSignIn}
-          variant="outline"
-          size="lg"
-          leftIcon={
-            <Ionicons name="logo-google" size={moderateScale(20)} color={Colors.textPrimary} />
-          }
-          style={styles.socialButton}
-          textStyle={styles.socialButtonText}
-        />
-
-        {/* Divider */}
-        <View style={styles.divider}>
-          <View style={styles.dividerLine} />
-          <AppText variant="caption" color={Colors.textSecondary} style={styles.dividerText}>
-            {en.login_or}
-          </AppText>
-          <View style={styles.dividerLine} />
-        </View>
-
-        {/* Email CTA */}
-        <AppButton
-          title={en.login_continue_email}
-          onPress={handleEmailSignIn}
-          variant="primary"
-          size="lg"
-        />
-
-        {/* Biometric sign-in */}
-        {showBiometric && (
-          <TouchableOpacity
-            style={styles.biometricButton}
-            onPress={handleBiometricSignIn}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            activeOpacity={0.7}
-          >
-            <Ionicons
-              name={biometryIcon as keyof typeof Ionicons.glyphMap}
-              size={moderateScale(28)}
-              color={Colors.primary}
-            />
-            <AppText variant="bodySmall" color={Colors.primary} style={styles.biometricText}>
-              {en.biometric_sign_in.replace('{biometry}', biometryLabel)}
-            </AppText>
-          </TouchableOpacity>
-        )}
-      </View>
+      <SocialLoginSection
+        onAppleSignIn={() => {}}
+        onGoogleSignIn={() => dispatch(signInGoogleRequest())}
+        onEmailSignIn={() => navigation.navigate(ScreenName.LoginEmail)}
+        showBiometric={showBiometric}
+        biometryIcon={biometryIcon}
+        biometryLabel={biometryLabel}
+        onBiometricSignIn={() => dispatch(biometricSignInRequest())}
+      />
     </ScreenContainer>
   );
 };
@@ -210,40 +141,6 @@ const styles = StyleSheet.create({
   },
   welcomeDesc: {
     paddingHorizontal: Spacing.md,
-  },
-  socialContainer: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.lg,
-    gap: Spacing.sm + 4,
-  },
-  socialButton: {
-    borderColor: Colors.border,
-  },
-  socialButtonText: {
-    color: Colors.textPrimary,
-  },
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: Spacing.xs,
-  },
-  dividerLine: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: Colors.border,
-  },
-  dividerText: {
-    marginHorizontal: Spacing.md,
-  },
-  biometricButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.md,
-    gap: Spacing.sm,
-  },
-  biometricText: {
-    fontWeight: '600',
   },
 });
 

@@ -1,41 +1,31 @@
 // Overlay — Static Refs for Non-React Usage
-// Allows calling GlobalLoading.show() / GlobalError.show() from any .ts file.
+// GlobalLoading uses modal overlay (blocks interaction).
+// GlobalConfirm / GlobalError use BottomSheetManager (native sheet UX).
+import React from 'react';
 import type { LoadingOptions, ConfirmOptions, ErrorOptions } from './overlayTypes';
+import { BottomSheetManager } from '../BottomSheetManager';
+import ConfirmSheet from './ConfirmSheet';
+import ErrorSheet from './ErrorSheet';
 
 // ─── Internal Refs (set by GlobalOverlayProvider) ───────
+// Only loading uses the overlay provider now.
 
 let _showLoading: ((opts?: LoadingOptions) => void) | null = null;
 let _hideLoading: (() => void) | null = null;
-let _showConfirm: ((opts: ConfirmOptions) => void) | null = null;
-let _hideConfirm: (() => void) | null = null;
-let _showError: ((opts: ErrorOptions) => void) | null = null;
-let _hideError: (() => void) | null = null;
 
 // ─── Registration (called by Provider mount/unmount) ────
 
 export const registerOverlayRefs = (refs: {
   showLoading: (opts?: LoadingOptions) => void;
   hideLoading: () => void;
-  showConfirm: (opts: ConfirmOptions) => void;
-  hideConfirm: () => void;
-  showError: (opts: ErrorOptions) => void;
-  hideError: () => void;
 }) => {
   _showLoading = refs.showLoading;
   _hideLoading = refs.hideLoading;
-  _showConfirm = refs.showConfirm;
-  _hideConfirm = refs.hideConfirm;
-  _showError = refs.showError;
-  _hideError = refs.hideError;
 };
 
 export const unregisterOverlayRefs = () => {
   _showLoading = null;
   _hideLoading = null;
-  _showConfirm = null;
-  _hideConfirm = null;
-  _showError = null;
-  _hideError = null;
 };
 
 // ─── Public API ─────────────────────────────────────────
@@ -48,12 +38,36 @@ export const GlobalLoading = {
 
 /** Call from any .ts file: GlobalConfirm.show({ ... }) / .hide() */
 export const GlobalConfirm = {
-  show: (options: ConfirmOptions) => _showConfirm?.(options),
-  hide: () => _hideConfirm?.(),
+  show: (options: ConfirmOptions) => {
+    const dismiss = (callback?: () => void) => {
+      BottomSheetManager.hide();
+      callback?.();
+    };
+    BottomSheetManager.show({
+      key: 'global-confirm',
+      content: React.createElement(ConfirmSheet, { options, onDismiss: dismiss }),
+      maxHeightRatio: 0.45,
+      dismissOnBackdrop: true,
+      onDismiss: () => options.onCancel?.(),
+    });
+  },
+  hide: () => BottomSheetManager.hide(),
 };
 
 /** Call from any .ts file: GlobalError.show({ message }) / .hide() */
 export const GlobalError = {
-  show: (options: ErrorOptions) => _showError?.(options),
-  hide: () => _hideError?.(),
+  show: (options: ErrorOptions) => {
+    const dismiss = (callback?: () => void) => {
+      BottomSheetManager.hide();
+      callback?.();
+    };
+    BottomSheetManager.show({
+      key: 'global-error',
+      content: React.createElement(ErrorSheet, { options, onDismiss: dismiss }),
+      maxHeightRatio: 0.4,
+      dismissOnBackdrop: true,
+      onDismiss: () => options.onDismiss?.(),
+    });
+  },
+  hide: () => BottomSheetManager.hide(),
 };

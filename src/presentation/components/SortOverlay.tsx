@@ -1,12 +1,12 @@
-// Presentation - Sort Order Overlay (uses BottomSheet)
-import React from 'react';
+// Presentation - Sort Order Content (used with BottomSheetManager)
+import React, { useEffect } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import type { SortOrder } from '@redux/pokemon/types';
 import AppText from './AppText';
-import BottomSheet from './BottomSheet';
+import { BottomSheetManager } from './BottomSheetManager';
 
 interface SortOption {
   value: SortOrder;
@@ -28,57 +28,84 @@ interface SortOverlayProps {
   onClose: () => void;
 }
 
+const SortContent: React.FC<Omit<SortOverlayProps, 'visible'>> = ({
+  selectedOrder,
+  onSelectOrder,
+  onClose,
+}) => (
+  <View>
+    {/* Header */}
+    <View style={styles.header}>
+      <AppText variant="h3">Sort by</AppText>
+      <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Ionicons name="close" size={moderateScale(24)} color={Colors.textPrimary} />
+      </TouchableOpacity>
+    </View>
+
+    {/* Options */}
+    {SORT_OPTIONS.map((option) => {
+      const isSelected = selectedOrder === option.value;
+
+      return (
+        <TouchableOpacity
+          key={option.value}
+          style={[styles.option, isSelected && styles.optionSelected]}
+          onPress={() => onSelectOrder(option.value)}
+        >
+          <View style={styles.optionLeft}>
+            <Ionicons
+              name={option.icon}
+              size={moderateScale(20)}
+              color={isSelected ? Colors.primary : Colors.textSecondary}
+            />
+            <AppText
+              variant="body"
+              color={isSelected ? Colors.primary : Colors.textPrimary}
+              style={isSelected ? styles.optionTextSelected : undefined}
+            >
+              {option.label}
+            </AppText>
+          </View>
+          {isSelected && (
+            <Ionicons name="checkmark-circle" size={moderateScale(22)} color={Colors.primary} />
+          )}
+        </TouchableOpacity>
+      );
+    })}
+
+    {/* Bottom spacing */}
+    <View style={styles.bottomSpacer} />
+  </View>
+);
+
 const SortOverlay: React.FC<SortOverlayProps> = ({
   visible,
   selectedOrder,
   onSelectOrder,
   onClose,
 }) => {
-  return (
-    <BottomSheet visible={visible} onClose={onClose} snapPoints={['45%']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <AppText variant="h3">Sort by</AppText>
-        <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="close" size={moderateScale(24)} color={Colors.textPrimary} />
-        </TouchableOpacity>
-      </View>
+  useEffect(() => {
+    if (visible) {
+      BottomSheetManager.show({
+        key: 'sort-overlay',
+        content: (
+          <SortContent
+            selectedOrder={selectedOrder}
+            onSelectOrder={onSelectOrder}
+            onClose={onClose}
+          />
+        ),
+        maxHeightRatio: 0.45,
+        onDismiss: onClose,
+      });
+    } else {
+      if (BottomSheetManager.isActive('sort-overlay')) {
+        BottomSheetManager.hide();
+      }
+    }
+  }, [visible, selectedOrder, onSelectOrder, onClose]);
 
-      {/* Options */}
-      {SORT_OPTIONS.map((option) => {
-        const isSelected = selectedOrder === option.value;
-
-        return (
-          <TouchableOpacity
-            key={option.value}
-            style={[styles.option, isSelected && styles.optionSelected]}
-            onPress={() => onSelectOrder(option.value)}
-          >
-            <View style={styles.optionLeft}>
-              <Ionicons
-                name={option.icon}
-                size={moderateScale(20)}
-                color={isSelected ? Colors.primary : Colors.textSecondary}
-              />
-              <AppText
-                variant="body"
-                color={isSelected ? Colors.primary : Colors.textPrimary}
-                style={isSelected ? styles.optionTextSelected : undefined}
-              >
-                {option.label}
-              </AppText>
-            </View>
-            {isSelected && (
-              <Ionicons name="checkmark-circle" size={moderateScale(22)} color={Colors.primary} />
-            )}
-          </TouchableOpacity>
-        );
-      })}
-
-      {/* Bottom spacing */}
-      <View style={styles.bottomSpacer} />
-    </BottomSheet>
-  );
+  return null;
 };
 
 const styles = StyleSheet.create({

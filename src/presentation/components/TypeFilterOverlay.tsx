@@ -1,11 +1,11 @@
-// Presentation - Type Filter Overlay (uses BottomSheet)
-import React from 'react';
+// Presentation - Type Filter Content (used with BottomSheetManager)
+import React, { useEffect } from 'react';
 import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors, Spacing, TypeColors, TypeIcons, ALL_TYPES, capitalizeType } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import AppText from './AppText';
-import BottomSheet from './BottomSheet';
+import { BottomSheetManager } from './BottomSheetManager';
 
 interface TypeFilterOverlayProps {
   visible: boolean;
@@ -14,8 +14,7 @@ interface TypeFilterOverlayProps {
   onClose: () => void;
 }
 
-const TypeFilterOverlay: React.FC<TypeFilterOverlayProps> = ({
-  visible,
+const TypeFilterContent: React.FC<Omit<TypeFilterOverlayProps, 'visible'>> = ({
   selectedType,
   onSelectType,
   onClose,
@@ -25,7 +24,7 @@ const TypeFilterOverlay: React.FC<TypeFilterOverlayProps> = ({
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} snapPoints={['65%']}>
+    <View style={styles.root}>
       {/* Header */}
       <View style={styles.header}>
         <AppText variant="h3">Types</AppText>
@@ -92,11 +91,44 @@ const TypeFilterOverlay: React.FC<TypeFilterOverlayProps> = ({
           );
         })}
       </ScrollView>
-    </BottomSheet>
+    </View>
   );
 };
 
+const TypeFilterOverlay: React.FC<TypeFilterOverlayProps> = ({
+  visible,
+  selectedType,
+  onSelectType,
+  onClose,
+}) => {
+  useEffect(() => {
+    if (visible) {
+      BottomSheetManager.show({
+        key: 'type-filter',
+        content: (
+          <TypeFilterContent
+            selectedType={selectedType}
+            onSelectType={onSelectType}
+            onClose={onClose}
+          />
+        ),
+        maxHeightRatio: 0.65,
+        onDismiss: onClose,
+      });
+    } else {
+      if (BottomSheetManager.isActive('type-filter')) {
+        BottomSheetManager.hide();
+      }
+    }
+  }, [visible, selectedType, onSelectType, onClose]);
+
+  return null;
+};
+
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',

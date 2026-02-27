@@ -1,11 +1,10 @@
 // Presentation - Login Email Screen (Email + Password Form)
 import React, { useState, useMemo, useCallback, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { signInRequest, clearAuthError } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
 import {
-  AppInput,
   AppText,
   ScreenContainer,
   GlobalLoading,
@@ -18,6 +17,7 @@ import { isValidEmail, isValidPassword } from '@utils/validation';
 import { useBiometricAuth } from '@presentation/hooks';
 import { setLastEmail } from '@infrastructure/storage';
 import en from '@locales/en.json';
+import LoginForm from './LoginForm';
 
 type LoginEmailScreenProps = AuthScreenProps<ScreenName.LoginEmail>;
 
@@ -29,13 +29,9 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
 
   const dispatch = useAppDispatch();
   const { isLoading, error, isAuthenticated } = useAppSelector((state) => state.auth);
-
   const { isAvailable, isEnabled, biometryLabel, enableBiometric } = useBiometricAuth();
-
-  // Keep a ref to the credentials so we can offer biometric after auth
   const credentialsRef = useRef<{ email: string; password: string } | null>(null);
 
-  // ─── Form validation ─────────────────────────────────
   const isFormFilled = useMemo(
     () => email.trim().length > 0 && password.trim().length > 0,
     [email, password],
@@ -64,22 +60,18 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
     }
   }, [email, password, dispatch]);
 
-  // ─── Show / hide loading overlay with redux isLoading ─
+  // Show / hide loading overlay
   React.useEffect(() => {
-    if (isLoading) {
-      GlobalLoading.show();
-    } else {
-      GlobalLoading.hide();
-    }
+    if (isLoading) GlobalLoading.show();
+    else GlobalLoading.hide();
   }, [isLoading]);
 
-  // ─── Handle auth result ──────────────────────────────
+  // Handle auth result
   React.useEffect(() => {
     if (isAuthenticated && credentialsRef.current) {
       const creds = credentialsRef.current;
       setLastEmail(creds.email);
 
-      // If biometric is available but NOT yet enabled, offer enrollment
       if (isAvailable && !isEnabled) {
         GlobalConfirm.show({
           title: en.biometric_enable_title.replace('{biometry}', biometryLabel),
@@ -108,7 +100,6 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
     }
   }, [error, dispatch]);
 
-  // ─── Clear field errors on typing ────────────────────
   const handleEmailChange = useCallback(
     (text: string) => {
       setEmail(text);
@@ -125,10 +116,6 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
     [passwordError],
   );
 
-  const handleForgotPassword = () => {
-    navigation.navigate(ScreenName.ForgotPassword);
-  };
-
   return (
     <ScreenContainer
       isHeader
@@ -143,53 +130,23 @@ const LoginEmailScreen: React.FC<LoginEmailScreenProps> = ({ navigation }) => {
       scrollable
       keyboardAvoiding
     >
-      {/* Title */}
       <View style={styles.titleContainer}>
         <AppText variant="h2" style={styles.title}>
           {en.login_email_title}
         </AppText>
       </View>
 
-      {/* Form */}
-      <View style={styles.formContainer}>
-        <AppInput
-          placeholder={en.login_email_placeholder}
-          value={email}
-          onChangeText={handleEmailChange}
-          error={emailError || undefined}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          textContentType="emailAddress"
-          returnKeyType="next"
-          leftIcon="mail-outline"
-        />
-
-        <AppInput
-          placeholder={en.login_password_placeholder}
-          value={password}
-          onChangeText={handlePasswordChange}
-          error={passwordError || undefined}
-          isPassword
-          autoCapitalize="none"
-          autoComplete="password"
-          textContentType="password"
-          returnKeyType="done"
-          leftIcon="lock-closed-outline"
-          onSubmitEditing={isFormFilled ? validateAndSubmit : undefined}
-        />
-
-        <TouchableOpacity
-          onPress={handleForgotPassword}
-          style={styles.forgotButton}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <AppText variant="bodySmall" color={Colors.secondary}>
-            {en.login_forgot_password}
-          </AppText>
-        </TouchableOpacity>
-      </View>
+      <LoginForm
+        email={email}
+        password={password}
+        emailError={emailError}
+        passwordError={passwordError}
+        isFormFilled={isFormFilled}
+        onEmailChange={handleEmailChange}
+        onPasswordChange={handlePasswordChange}
+        onForgotPassword={() => navigation.navigate(ScreenName.ForgotPassword)}
+        onSubmit={validateAndSubmit}
+      />
     </ScreenContainer>
   );
 };
@@ -202,13 +159,6 @@ const styles = StyleSheet.create({
   },
   title: {
     lineHeight: 36,
-  },
-  formContainer: {
-    paddingHorizontal: Spacing.lg,
-  },
-  forgotButton: {
-    alignSelf: 'flex-end',
-    marginTop: -Spacing.sm,
   },
 });
 
