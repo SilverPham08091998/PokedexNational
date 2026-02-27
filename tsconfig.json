@@ -1,6 +1,34 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@domain": ["src/domain"],
+      "@domain/*": ["src/domain/*"],
+      "@application": ["src/application"],
+      "@application/*": ["src/application/*"],
+      "@infrastructure": ["src/infrastructure"],
+      "@infrastructure/*": ["src/infrastructure/*"],
+      "@presentation": ["src/presentation"],
+      "@presentation/*": ["src/presentation/*"],
+      "@redux": ["src/redux"],
+      "@redux/*": ["src/redux/*"],
+      "@commons": ["src/commons"],
+      "@commons/*": ["src/commons/*"],
+      "@config": ["src/config"],
+      "@config/*": ["src/config/*"],
+      "@utils": ["src/utils"],
+      "@utils/*": ["src/utils/*"],
+      "@lib": ["src/lib"],
+      "@lib/*": ["src/lib/*"],
+      "@di": ["src/di"],
+      "@di/*": ["src/di/*"],
+      "@assets": ["src/assets"],
+      "@assets/*": ["src/assets/*"],
+      "@locales": ["src/locales"],
+      "@locales/*": ["src/locales/*"]
+    }
   }
 }

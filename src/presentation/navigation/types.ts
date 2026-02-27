@@ -1,0 +1,51 @@
+// Navigation - Type Definitions
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { CompositeScreenProps } from '@react-navigation/native';
+import { ScreenName } from './screenName';
+
+// ─── Param Lists ──────────────────────────────────────────────
+export type RootStackParamList = {
+  [ScreenName.Auth]: undefined;
+  [ScreenName.Main]: undefined;
+};
+
+export type AuthStackParamList = {
+  [ScreenName.Welcome]: undefined;
+  [ScreenName.SignIn]: undefined;
+  [ScreenName.LoginEmail]: undefined;
+  [ScreenName.LoginSuccess]: undefined;
+  [ScreenName.SignUp]: undefined;
+  [ScreenName.SignUpEmail]: undefined;
+  [ScreenName.SignUpPassword]: { email: string };
+  [ScreenName.SignUpName]: { email: string; password: string };
+  [ScreenName.SignUpSuccess]: undefined;
+  [ScreenName.ForgotPassword]: undefined;
+  [ScreenName.ForgotPasswordOTP]: { email: string };
+};
+
+export type MainTabParamList = {
+  [ScreenName.Home]: undefined;
+  [ScreenName.Search]: undefined;
+  [ScreenName.Favorites]: undefined;
+  [ScreenName.Profile]: undefined;
+};
+
+// ─── Screen Props ─────────────────────────────────────────────
+// Root
+export type RootScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<
+  RootStackParamList,
+  T
+>;
+
+// Auth — nested inside Root
+export type AuthScreenProps<T extends keyof AuthStackParamList> = CompositeScreenProps<
+  NativeStackScreenProps<AuthStackParamList, T>,
+  NativeStackScreenProps<RootStackParamList>
+>;
+
+// Main tabs — nested inside Root
+export type MainTabScreenProps<T extends keyof MainTabParamList> = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, T>,
+  NativeStackScreenProps<RootStackParamList>
+>;

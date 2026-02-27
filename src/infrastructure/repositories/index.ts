@@ -1,0 +1,1 @@
+export { FirebaseAuthRepository } from './FirebaseAuthRepository';
