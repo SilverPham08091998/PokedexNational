@@ -2,10 +2,10 @@
 // Fast, encrypted key-value storage for app preferences and flags.
 // Uses react-native-mmkv for sub-millisecond read/write.
 
-import { createMMKV } from 'react-native-mmkv';
+import { MMKV } from 'react-native-mmkv';
 
 // ─── Singleton Instance ────────────────────────────────────────
-const mmkv = createMMKV({ id: 'pokedex-app-storage' });
+const mmkv = new MMKV({ id: 'pokedex-app-storage' });
 
 // ─── Storage Keys ──────────────────────────────────────────────
 export const StorageKeys = {

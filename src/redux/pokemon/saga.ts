@@ -16,9 +16,9 @@ import {
 import { RootState } from '../rootReducer';
 
 // ─── MMKV helpers for favorites persistence ─────────────
-import { createMMKV } from 'react-native-mmkv';
+import { MMKV } from 'react-native-mmkv';
 
-const storage = createMMKV({ id: 'pokemon-favorites' });
+const storage = new MMKV({ id: 'pokemon-favorites' });
 const FAVORITES_KEY = 'favorite_ids';
 
 function loadFavoritesFromStorage(): number[] {

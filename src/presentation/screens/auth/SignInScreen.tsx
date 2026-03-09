@@ -12,6 +12,7 @@ import { ScreenName } from '@presentation/navigation/screenName';
 import { useBiometricAuth } from '@presentation/hooks';
 import en from '@locales/en.json';
 import SocialLoginSection from './SocialLoginSection';
+import NavigationService, { navigationRef } from '@presentation/navigation/NavigationService';
 
 type SignInScreenProps = AuthScreenProps<ScreenName.SignIn>;
 
@@ -91,7 +92,10 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
       <SocialLoginSection
         onAppleSignIn={() => {}}
         onGoogleSignIn={() => dispatch(signInGoogleRequest())}
-        onEmailSignIn={() => navigation.navigate(ScreenName.LoginEmail)}
+        // onEmailSignIn={() => navigation.navigate(ScreenName.LoginEmail)}
+        onEmailSignIn={() => {
+          NavigationService.reset(ScreenName.Main);
+        }}
         showBiometric={showBiometric}
         biometryIcon={biometryIcon}
         biometryLabel={biometryLabel}
