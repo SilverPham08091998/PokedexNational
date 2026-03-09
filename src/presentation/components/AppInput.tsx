@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   TextInput,
@@ -13,6 +13,7 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
+  interpolate,
   interpolateColor,
   Easing,
 } from 'react-native-reanimated';
@@ -42,6 +43,18 @@ interface AppInputProps extends Omit<TextInputProps, 'style'> {
   disabled?: boolean;
 }
 
+const INPUT_HEIGHT = moderateScale(56);
+const ICON_SIZE = moderateScale(20);
+const ACTIVE_LABEL_FONT = moderateScale(12);
+const INACTIVE_LABEL_FONT = moderateScale(14);
+// How far the label translates upward from center when active
+const LABEL_TRANSLATE_Y = -(INPUT_HEIGHT / 2 - moderateScale(2));
+
+const ANIM_CONFIG = {
+  duration: 200,
+  easing: Easing.bezier(0.4, 0, 0.2, 1),
+};
+
 const AppInput: React.FC<AppInputProps> = ({
   label,
   error,
@@ -55,47 +68,84 @@ const AppInput: React.FC<AppInputProps> = ({
   onFocus,
   onBlur,
   value,
+  placeholder,
   ...textInputProps
 }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [isSecure, setIsSecure] = useState(isPassword);
-  const focusProgress = useSharedValue(0);
 
-  const animatedBorderStyle = useAnimatedStyle(() => {
-    const borderCol = error
-      ? Colors.error
-      : interpolateColor(focusProgress.value, [0, 1], [Colors.border, Colors.secondary]);
-    return { borderColor: borderCol };
+  const hasValue = !!(value && value.length > 0);
+  const isActive = isFocused || hasValue;
+
+  // 0 = resting (placeholder centered), 1 = active (label on border)
+  const labelAnim = useSharedValue(hasValue ? 1 : 0);
+  // focus state for border/label color
+  const focusAnim = useSharedValue(0);
+
+  useEffect(() => {
+    const target = hasValue || isFocused ? 1 : 0;
+    labelAnim.value = withTiming(target, ANIM_CONFIG);
+  }, [hasValue, isFocused, labelAnim]);
+
+  const floatingLabel = placeholder || label || '';
+
+  /* ── Animated styles ─────────────────────────────────────── */
+  const animatedLabelPositionStyle = useAnimatedStyle(() => {
+    const translateY = interpolate(labelAnim.value, [0, 1], [0, LABEL_TRANSLATE_Y]);
+    const scale = interpolate(
+      labelAnim.value,
+      [0, 1],
+      [1, ACTIVE_LABEL_FONT / INACTIVE_LABEL_FONT],
+    );
+    return {
+      transform: [{ translateY }, { scale }],
+    };
   });
 
+  const animatedLabelColorStyle = useAnimatedStyle(() => {
+    if (error) {
+      return { color: Colors.error };
+    }
+    const color = interpolateColor(focusAnim.value, [0, 1], [Colors.gray, Colors.secondary]);
+    return { color };
+  });
+
+  const animatedBorderStyle = useAnimatedStyle(() => {
+    if (error) {
+      return { borderColor: Colors.error };
+    }
+    const borderColor = interpolateColor(
+      focusAnim.value,
+      [0, 1],
+      [Colors.border, Colors.secondary],
+    );
+    return { borderColor };
+  });
+
+  /* ── Handlers ────────────────────────────────────────────── */
   const handleFocus = useCallback(
     (e: Parameters<NonNullable<TextInputProps['onFocus']>>[0]) => {
       setIsFocused(true);
-      focusProgress.value = withTiming(1, {
-        duration: 250,
-        easing: Easing.out(Easing.cubic),
-      });
+      focusAnim.value = withTiming(1, ANIM_CONFIG);
       onFocus?.(e);
     },
-    [focusProgress, onFocus],
+    [focusAnim, onFocus],
   );
 
   const handleBlur = useCallback(
     (e: Parameters<NonNullable<TextInputProps['onBlur']>>[0]) => {
       setIsFocused(false);
-      focusProgress.value = withTiming(0, {
-        duration: 200,
-        easing: Easing.in(Easing.cubic),
-      });
+      focusAnim.value = withTiming(0, ANIM_CONFIG);
       onBlur?.(e);
     },
-    [focusProgress, onBlur],
+    [focusAnim, onBlur],
   );
 
   const toggleSecure = useCallback(() => {
     setIsSecure((prev) => !prev);
   }, []);
 
+  /* ── Right icon ──────────────────────────────────────────── */
   const renderRightIcon = () => {
     if (isPassword) {
       return (
@@ -106,13 +156,12 @@ const AppInput: React.FC<AppInputProps> = ({
         >
           <Ionicons
             name={isSecure ? 'eye-off-outline' : 'eye-outline'}
-            size={moderateScale(20)}
+            size={ICON_SIZE}
             color={Colors.gray}
           />
         </TouchableOpacity>
       );
     }
-
     if (rightIcon) {
       return (
         <TouchableOpacity
@@ -121,108 +170,145 @@ const AppInput: React.FC<AppInputProps> = ({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           disabled={!onRightIconPress}
         >
-          <Ionicons name={rightIcon} size={moderateScale(20)} color={Colors.gray} />
+          <Ionicons name={rightIcon} size={ICON_SIZE} color={Colors.gray} />
         </TouchableOpacity>
       );
     }
-
     return null;
   };
 
+  /* ── Render ──────────────────────────────────────────────── */
   return (
     <View style={[styles.container, containerStyle]}>
-      {label && (
-        <AppText
-          variant="bodySmall"
-          color={isFocused ? Colors.secondary : Colors.textSecondary}
-          style={styles.label}
-        >
-          {label}
-        </AppText>
-      )}
-
       <Animated.View
         style={[
           styles.inputContainer,
           animatedBorderStyle,
-          isFocused && styles.inputContainerFocused,
-          error ? styles.inputContainerError : undefined,
           disabled && styles.inputContainerDisabled,
         ]}
       >
+        {/* Left icon */}
         {leftIcon && (
-          <Ionicons
-            name={leftIcon}
-            size={moderateScale(20)}
-            color={isFocused ? Colors.secondary : Colors.gray}
-            style={styles.leftIcon}
-          />
+          <View style={styles.leftIconWrap}>
+            <Ionicons
+              name={leftIcon}
+              size={ICON_SIZE}
+              color={isFocused ? Colors.secondary : error ? Colors.error : Colors.gray}
+            />
+          </View>
         )}
 
-        <TextInput
-          {...textInputProps}
-          value={value}
-          editable={!disabled}
-          secureTextEntry={isSecure}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
-          placeholderTextColor={Colors.gray}
-          style={[
-            styles.input,
-            leftIcon ? styles.inputWithLeftIcon : undefined,
-            isPassword || rightIcon ? styles.inputWithRightIcon : undefined,
-            disabled && styles.inputDisabled,
-            inputStyle,
-          ]}
-        />
+        {/* Input area wrapper — contains both floating label and text input */}
+        <View style={styles.inputWrap}>
+          {/* Floating label */}
+          {floatingLabel ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.labelContainer,
+                { left: leftIcon ? 0 : Spacing.sm },
+                animatedLabelPositionStyle,
+              ]}
+            >
+              <View style={[styles.labelBackground, isActive && styles.labelBackgroundActive]}>
+                <Animated.Text
+                  style={[styles.labelText, animatedLabelColorStyle]}
+                  numberOfLines={1}
+                >
+                  {floatingLabel}
+                </Animated.Text>
+              </View>
+            </Animated.View>
+          ) : null}
 
+          <TextInput
+            {...textInputProps}
+            value={value}
+            editable={!disabled}
+            secureTextEntry={isSecure}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            placeholder=""
+            placeholderTextColor="transparent"
+            style={[
+              styles.input,
+              leftIcon && styles.inputWithLeftIcon,
+              (isPassword || rightIcon) && styles.inputWithRightIcon,
+              disabled && styles.inputDisabled,
+              inputStyle,
+            ]}
+          />
+        </View>
+
+        {/* Right icon */}
         {renderRightIcon()}
       </Animated.View>
 
-      {error && (
+      {/* Error message */}
+      {error ? (
         <AppText variant="caption" color={Colors.error} style={styles.error}>
           {error}
         </AppText>
-      )}
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: Spacing.md,
-  },
-  label: {
-    marginBottom: Spacing.xs,
-    marginLeft: Spacing.xs,
+    marginBottom: Spacing.lg, // 24px between inputs
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.inputBackground,
-    borderRadius: moderateScale(12),
-    borderWidth: 1,
-    borderColor: Colors.border,
-    minHeight: moderateScale(52),
-  },
-  inputContainerFocused: {
     backgroundColor: Colors.white,
-  },
-  inputContainerError: {
-    borderColor: Colors.error,
+    borderRadius: moderateScale(12),
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    height: INPUT_HEIGHT,
   },
   inputContainerDisabled: {
     opacity: 0.5,
   },
-  input: {
+  leftIconWrap: {
+    paddingLeft: Spacing.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  inputWrap: {
     flex: 1,
+    height: '100%',
+    justifyContent: 'center',
+  },
+  labelContainer: {
+    position: 'absolute',
+    left: 16,
+    top: (INPUT_HEIGHT + 10) / 2 - 20,
+    zIndex: 2,
+  },
+  labelBackground: {
+    paddingHorizontal: moderateScale(4),
+    backgroundColor: Colors.white,
+  },
+  labelBackgroundActive: {
+    backgroundColor: Colors.white,
+  },
+  labelText: {
+    fontSize: INACTIVE_LABEL_FONT,
+    lineHeight: moderateScale(20),
+    fontWeight: '400',
+    color: Colors.gray,
+  },
+  input: {
     ...Typography.body,
     color: Colors.textPrimary,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm + 2,
+    flex: 1,
+    height: '100%',
+    textAlignVertical: 'center',
   },
   inputWithLeftIcon: {
-    paddingLeft: 0,
+    paddingLeft: Spacing.sm,
   },
   inputWithRightIcon: {
     paddingRight: 0,
@@ -230,13 +316,11 @@ const styles = StyleSheet.create({
   inputDisabled: {
     color: Colors.gray,
   },
-  leftIcon: {
-    marginLeft: Spacing.md,
-    marginRight: Spacing.sm,
-  },
   iconButton: {
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   error: {
     marginTop: Spacing.xs,

@@ -1,7 +1,7 @@
 import React, { useRef, useCallback } from 'react';
 import { View, StyleSheet, FlatList, ViewToken } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { wp, moderateScale, getScreenWidth } from '@utils/responsive';
+import { wp, hp, moderateScale, getScreenWidth } from '@utils/responsive';
 import { AppButton, AppText, ScreenContainer } from '@presentation/components';
 import en from '@locales/en.json';
 
@@ -117,24 +117,26 @@ const styles = StyleSheet.create({
   slide: {
     width: getScreenWidth(),
     flex: 1,
-    justifyContent: 'center',
     paddingHorizontal: Spacing.lg,
+    justifyContent: 'space-between',
   },
   imageContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 0,
   },
   imagePlaceholder: {
-    width: wp(250),
-    height: wp(250),
+    width: wp(220),
+    height: hp(280),
+    maxHeight: wp(220),
     borderRadius: moderateScale(16),
     backgroundColor: Colors.lightGray,
   },
   content: {
-    flex: 1,
+    flexShrink: 0,
     alignItems: 'center',
-    paddingBottom: Spacing.xxl,
+    paddingBottom: Spacing.xl,
   },
   title: {
     marginBottom: Spacing.sm,

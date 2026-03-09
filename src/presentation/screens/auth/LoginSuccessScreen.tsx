@@ -4,7 +4,7 @@ import { View, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppSelector } from '@lib/hooks';
 import { Colors, Spacing } from '@commons';
-import { wp, moderateScale } from '@utils/responsive';
+import { wp, hp, moderateScale } from '@utils/responsive';
 import { AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
@@ -110,10 +110,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 0,
   },
   imagePlaceholder: {
-    width: wp(260),
-    height: wp(220),
+    width: wp(220),
+    height: wp(200),
+    maxHeight: hp(250),
     borderRadius: moderateScale(16),
     backgroundColor: Colors.inputBackground,
     alignItems: 'center',

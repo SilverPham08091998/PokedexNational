@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { wp, moderateScale } from '@utils/responsive';
+import { wp, hp, moderateScale } from '@utils/responsive';
 import { AppButton, AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
@@ -58,25 +58,27 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
       backgroundColor={Colors.white}
       statusBarStyle="dark-content"
     >
-      {/* Illustration area */}
-      <View style={styles.imageContainer}>
-        <View style={styles.imagePlaceholder} />
-      </View>
+      <View style={styles.contentWrapper}>
+        {/* Illustration area */}
+        <View style={styles.imageContainer}>
+          <View style={styles.imagePlaceholder} />
+        </View>
 
-      {/* Content */}
-      <View style={styles.content}>
-        <AppText variant="h2" align="center" style={styles.title}>
-          {en.welcome_title}
-        </AppText>
+        {/* Content */}
+        <View style={styles.content}>
+          <AppText variant="h2" align="center" style={styles.title}>
+            {en.welcome_title}
+          </AppText>
 
-        <AppText
-          variant="bodySmall"
-          color={Colors.textSecondary}
-          align="center"
-          style={styles.description}
-        >
-          {en.welcome_desc}
-        </AppText>
+          <AppText
+            variant="bodySmall"
+            color={Colors.textSecondary}
+            align="center"
+            style={styles.description}
+          >
+            {en.welcome_desc}
+          </AppText>
+        </View>
       </View>
     </ScreenContainer>
   );
@@ -94,14 +96,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xs,
   },
+  contentWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 0,
+  },
   imageContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 0,
   },
   imagePlaceholder: {
-    width: wp(280),
-    height: wp(250),
+    width: wp(240),
+    height: hp(280),
+    maxHeight: wp(220),
     borderRadius: moderateScale(16),
     backgroundColor: Colors.lightGray,
   },

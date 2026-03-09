@@ -181,18 +181,20 @@ const ScreenContainer: React.FC<ScreenContainerProps> = ({
   const renderContent = () => {
     if (scrollable) {
       return (
-        <ScrollView
-          style={styles.flex}
-          contentContainerStyle={[styles.scrollContent, contentStyle]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {children}
-        </ScrollView>
+        <View style={styles.contentZone}>
+          <ScrollView
+            style={styles.flex}
+            contentContainerStyle={[styles.scrollContent, contentStyle]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {children}
+          </ScrollView>
+        </View>
       );
     }
 
-    return <View style={[styles.flex, contentStyle]}>{children}</View>;
+    return <View style={[styles.contentZone, contentStyle]}>{children}</View>;
   };
 
   const body = (
@@ -226,11 +228,17 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  // ── Content ──────────────────────────────────────────
+  contentZone: {
+    flex: 1,
+    overflow: 'hidden',
+  },
   scrollContent: {
     flexGrow: 1,
   },
   // ── Header ───────────────────────────────────────────
   headerZone: {
+    flexShrink: 0,
     zIndex: 10,
   },
   defaultHeader: {
@@ -255,6 +263,7 @@ const styles = StyleSheet.create({
   },
   // ── Footer ───────────────────────────────────────────
   footerZone: {
+    flexShrink: 0,
     zIndex: 10,
   },
   defaultFooter: {

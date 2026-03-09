@@ -12,7 +12,6 @@ import { ScreenName } from '@presentation/navigation/screenName';
 import { useBiometricAuth } from '@presentation/hooks';
 import en from '@locales/en.json';
 import SocialLoginSection from './SocialLoginSection';
-import NavigationService, { navigationRef } from '@presentation/navigation/NavigationService';
 
 type SignInScreenProps = AuthScreenProps<ScreenName.SignIn>;
 
@@ -56,51 +55,54 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
     </View>
   );
 
+  // ─── Footer (Social login buttons) ──────────────────
+  const footerContent = (
+    <SocialLoginSection
+      onAppleSignIn={() => {}}
+      onGoogleSignIn={() => dispatch(signInGoogleRequest())}
+      onEmailSignIn={() => navigation.navigate(ScreenName.LoginEmail)}
+      showBiometric={showBiometric}
+      biometryIcon={biometryIcon}
+      biometryLabel={biometryLabel}
+      onBiometricSignIn={() => dispatch(biometricSignInRequest())}
+    />
+  );
+
   return (
     <ScreenContainer
       header={headerContent}
+      footer={footerContent}
       backgroundColor={Colors.white}
       statusBarStyle="dark-content"
     >
-      {/* Illustration area */}
-      <View style={styles.imageContainer}>
-        <View style={styles.imagePlaceholder}>
-          <Ionicons
-            name="person-circle-outline"
-            size={moderateScale(120)}
-            color={Colors.lightGray}
-          />
+      {/* Content area — flex:1 from ScreenContainer, centered */}
+      <View style={styles.contentWrapper}>
+        {/* Illustration area */}
+        <View style={styles.imageContainer}>
+          <View style={styles.imagePlaceholder}>
+            <Ionicons
+              name="person-circle-outline"
+              size={moderateScale(120)}
+              color={Colors.lightGray}
+            />
+          </View>
+        </View>
+
+        {/* Welcome text */}
+        <View style={styles.content}>
+          <AppText variant="h2" align="center" style={styles.welcomeTitle}>
+            {en.login_welcome_back}
+          </AppText>
+          <AppText
+            variant="bodySmall"
+            color={Colors.textSecondary}
+            align="center"
+            style={styles.welcomeDesc}
+          >
+            {en.login_desc}
+          </AppText>
         </View>
       </View>
-
-      {/* Welcome text */}
-      <View style={styles.content}>
-        <AppText variant="h2" align="center" style={styles.welcomeTitle}>
-          {en.login_welcome_back}
-        </AppText>
-        <AppText
-          variant="bodySmall"
-          color={Colors.textSecondary}
-          align="center"
-          style={styles.welcomeDesc}
-        >
-          {en.login_desc}
-        </AppText>
-      </View>
-
-      {/* Social login buttons */}
-      <SocialLoginSection
-        onAppleSignIn={() => {}}
-        onGoogleSignIn={() => dispatch(signInGoogleRequest())}
-        // onEmailSignIn={() => navigation.navigate(ScreenName.LoginEmail)}
-        onEmailSignIn={() => {
-          NavigationService.reset(ScreenName.Main);
-        }}
-        showBiometric={showBiometric}
-        biometryIcon={biometryIcon}
-        biometryLabel={biometryLabel}
-        onBiometricSignIn={() => dispatch(biometricSignInRequest())}
-      />
     </ScreenContainer>
   );
 };
@@ -122,15 +124,21 @@ const styles = StyleSheet.create({
   headerSpacer: {
     width: moderateScale(32),
   },
+  contentWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 0,
+  },
   imageContainer: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: Spacing.lg,
+    minHeight: 0,
   },
   imagePlaceholder: {
-    width: wp(200),
-    height: wp(200),
-    borderRadius: wp(100),
+    width: wp(180),
+    height: wp(180),
+    borderRadius: wp(90),
     backgroundColor: Colors.inputBackground,
     alignItems: 'center',
     justifyContent: 'center',

@@ -63,25 +63,27 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
       statusBarStyle="dark-content"
     >
       {/* Illustration area */}
-      <View style={styles.imageContainer}>
-        <View style={styles.imagePlaceholder}>
-          <Ionicons name="person-add-outline" size={moderateScale(100)} color={Colors.primary} />
+      <View style={styles.contentWrapper}>
+        <View style={styles.imageContainer}>
+          <View style={styles.imagePlaceholder}>
+            <Ionicons name="person-add-outline" size={moderateScale(80)} color={Colors.primary} />
+          </View>
         </View>
-      </View>
 
-      {/* Welcome text */}
-      <View style={styles.content}>
-        <AppText variant="h2" align="center" style={styles.welcomeTitle}>
-          {en.signup_landing_title}
-        </AppText>
-        <AppText
-          variant="bodySmall"
-          color={Colors.textSecondary}
-          align="center"
-          style={styles.welcomeDesc}
-        >
-          {en.signup_landing_desc}
-        </AppText>
+        {/* Welcome text */}
+        <View style={styles.content}>
+          <AppText variant="h2" align="center" style={styles.welcomeTitle}>
+            {en.signup_landing_title}
+          </AppText>
+          <AppText
+            variant="bodySmall"
+            color={Colors.textSecondary}
+            align="center"
+            style={styles.welcomeDesc}
+          >
+            {en.signup_landing_desc}
+          </AppText>
+        </View>
       </View>
 
       {/* Social signup buttons */}
@@ -140,14 +142,20 @@ const styles = StyleSheet.create({
   headerSpacer: {
     width: moderateScale(32),
   },
+  contentWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 0,
+  },
   imageContainer: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: Spacing.lg,
+    minHeight: 0,
   },
   imagePlaceholder: {
-    width: wp(200),
-    height: wp(200),
+    width: wp(180),
+    height: wp(180),
     borderRadius: moderateScale(16),
     backgroundColor: Colors.inputBackground,
     alignItems: 'center',
@@ -165,6 +173,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
   },
   socialContainer: {
+    flexShrink: 0,
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.lg,
     gap: Spacing.sm + 4,

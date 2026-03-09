@@ -29,8 +29,8 @@ const RootNavigator: React.FC = () => {
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name={ScreenName.Main} component={MainNavigator} />
       <Stack.Screen name={ScreenName.Auth} component={AuthNavigator} />
+      <Stack.Screen name={ScreenName.Main} component={MainNavigator} />
     </Stack.Navigator>
   );
 };
