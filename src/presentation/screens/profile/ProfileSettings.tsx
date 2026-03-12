@@ -1,6 +1,6 @@
 // Profile — Settings Sections (Personal Info, Security, Sign Out)
 import React from 'react';
-import { View, StyleSheet, Switch } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing } from '@commons';
 import { moderateScale } from '@utils/responsive';
@@ -18,6 +18,9 @@ interface ProfileSettingsProps {
   biometryLabel: string;
   biometryIcon: string;
   onToggleBiometric: (value: boolean) => void;
+  /** Show Welcome on next launch */
+  showWelcomeEnabled: boolean;
+  onToggleShowWelcome: (value: boolean) => void;
 }
 
 const ProfileSettings: React.FC<ProfileSettingsProps> = ({
@@ -30,6 +33,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
   biometryLabel,
   biometryIcon,
   onToggleBiometric,
+  showWelcomeEnabled,
+  onToggleShowWelcome,
 }) => (
   <>
     {/* ── Personal Information ────────────────────────── */}
@@ -72,6 +77,27 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         </View>
       </View>
     )}
+
+    {/* ── App Settings ────────────────────────────────── */}
+    <View style={styles.section}>
+      <AppText variant="caption" color={Colors.textSecondary} style={styles.sectionTitle}>
+        {en.profile_app_settings}
+      </AppText>
+      <View style={styles.card}>
+        <SettingRow
+          icon="hand-left-outline"
+          label={en.profile_show_welcome}
+          trailing={
+            <Switch
+              value={showWelcomeEnabled}
+              onValueChange={onToggleShowWelcome}
+              trackColor={{ false: Colors.lightGray, true: Colors.primary }}
+              thumbColor={Colors.white}
+            />
+          }
+        />
+      </View>
+    </View>
 
     {/* ── Sign Out ────────────────────────────────────── */}
     <View style={styles.section}>

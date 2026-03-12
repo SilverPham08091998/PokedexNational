@@ -1,14 +1,15 @@
 // Presentation - Profile Screen (Main profile with settings menu)
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { signOutRequest } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
-import { ScreenContainer, GlobalConfirm, GlobalError } from '@presentation/components';
+import { GlobalConfirm, GlobalError, ScreenContainer } from '@presentation/components';
 import { ProfileStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import { useBiometricAuth } from '@presentation/hooks';
+import { isWelcomeCompleted, setWelcomeCompleted } from '@infrastructure/storage';
 import en from '@locales/en.json';
 import ProfileHeader from './ProfileHeader';
 import ProfileSettings from './ProfileSettings';
@@ -20,6 +21,15 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const { user } = useAppSelector((state) => state.auth);
   const { isAvailable, isEnabled, biometryLabel, biometryIcon, enableBiometric, disableBiometric } =
     useBiometricAuth();
+
+  // Show Welcome on next launch — true means "will show welcome", i.e. welcome NOT completed
+  const [showWelcome, setShowWelcome] = useState(() => !isWelcomeCompleted());
+
+  const handleToggleShowWelcome = useCallback((value: boolean) => {
+    setShowWelcome(value);
+    // value=true → user wants to see welcome again → mark welcome as NOT completed
+    setWelcomeCompleted(!value);
+  }, []);
 
   const handleSignOut = () => {
     GlobalConfirm.show({
@@ -77,6 +87,8 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
         biometryLabel={biometryLabel}
         biometryIcon={biometryIcon}
         onToggleBiometric={handleToggleBiometric}
+        showWelcomeEnabled={showWelcome}
+        onToggleShowWelcome={handleToggleShowWelcome}
       />
     </ScreenContainer>
   );

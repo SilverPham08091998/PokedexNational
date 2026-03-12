@@ -1,5 +1,6 @@
 // Dependency Injection Container
-import { FirebaseAuthRepository } from '@infrastructure/repositories/FirebaseAuthRepository';
+// import { FirebaseAuthRepository } from '@infrastructure/repositories/FirebaseAuthRepository';
+import { MockAuthRepository } from '@infrastructure/repositories/MockAuthRepository';
 import { PokeAPIRepository } from '@infrastructure/repositories/PokeAPIRepository';
 import { SignInWithEmailUseCase } from '@application/usecases/SignInWithEmailUseCase';
 import { SignUpWithEmailUseCase } from '@application/usecases/SignUpWithEmailUseCase';
@@ -10,7 +11,8 @@ import { GetPokemonDetailUseCase } from '@application/usecases/GetPokemonDetailU
 import { SearchPokemonUseCase } from '@application/usecases/SearchPokemonUseCase';
 
 // Repositories
-const authRepository = new FirebaseAuthRepository();
+// To switch back to Firebase: replace MockAuthRepository with FirebaseAuthRepository
+const authRepository = new MockAuthRepository();
 const pokemonRepository = new PokeAPIRepository();
 
 // Auth Use Cases
