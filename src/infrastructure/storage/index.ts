@@ -9,6 +9,8 @@ export {
   clearAll,
   isOnboardingCompleted,
   setOnboardingCompleted,
+  isWelcomeCompleted,
+  setWelcomeCompleted,
   isBiometricEnabled,
   setBiometricEnabled,
   hasStoredCredentials,

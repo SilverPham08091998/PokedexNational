@@ -1,35 +1,37 @@
 // Redux - Auth Saga
 import { call, put, takeLatest } from 'redux-saga/effects';
 import {
-  AUTH_SIGN_IN_REQUEST,
-  AUTH_SIGN_UP_REQUEST,
-  AUTH_SIGN_IN_GOOGLE_REQUEST,
-  AUTH_SIGN_OUT_REQUEST,
   AUTH_BIOMETRIC_SIGN_IN_REQUEST,
+  AUTH_SIGN_IN_GOOGLE_REQUEST,
+  AUTH_SIGN_IN_REQUEST,
+  AUTH_SIGN_OUT_REQUEST,
+  AUTH_SIGN_UP_REQUEST,
 } from './types';
 import {
-  signInSuccess,
-  signInFailure,
-  signUpSuccess,
-  signUpFailure,
-  signInGoogleSuccess,
-  signInGoogleFailure,
-  signOutSuccess,
-  signOutFailure,
-  biometricSignInSuccess,
   biometricSignInFailure,
+  biometricSignInSuccess,
+  signInFailure,
+  signInGoogleFailure,
+  signInGoogleSuccess,
   signInRequest,
+  signInSuccess,
+  signOutFailure,
+  signOutSuccess,
+  signUpFailure,
   signUpRequest,
+  signUpSuccess,
 } from './actions';
 import {
   signInWithEmailUseCase,
-  signUpWithEmailUseCase,
   signInWithGoogleUseCase,
   signOutUseCase,
+  signUpWithEmailUseCase,
 } from '@di/container';
-import { getCredentials, deleteCredentials } from '@infrastructure/security';
+import { deleteCredentials, getCredentials } from '@infrastructure/security';
 import { setBiometricEnabled, setHasStoredCredentials } from '@infrastructure/storage';
 import { User } from '@domain/entities/User';
+import NavigationService from '@presentation/navigation/NavigationService';
+import { ScreenName } from '@presentation/navigation/screenName';
 
 function* handleSignIn(action: ReturnType<typeof signInRequest>) {
   try {
@@ -79,6 +81,8 @@ function* handleSignOut() {
     setBiometricEnabled(false);
     setHasStoredCredentials(false);
     yield put(signOutSuccess());
+    // Navigate back to Main (Home tab) after sign out
+    NavigationService.reset(ScreenName.Main);
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Sign out failed';
     yield put(signOutFailure(message));

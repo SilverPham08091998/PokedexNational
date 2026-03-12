@@ -11,6 +11,8 @@ const mmkv = new MMKV({ id: 'pokedex-app-storage' });
 export const StorageKeys = {
   /** Whether the user has completed onboarding */
   ONBOARDING_COMPLETED: 'onboarding_completed',
+  /** Whether the user has seen the Welcome screen (skip / create account / have account) */
+  WELCOME_COMPLETED: 'welcome_completed',
   /** Whether biometric authentication is enabled */
   BIOMETRIC_ENABLED: 'biometric_enabled',
   /** Whether the user has stored credentials in keychain */
@@ -61,6 +63,13 @@ export const isOnboardingCompleted = (): boolean => getBoolean(StorageKeys.ONBOA
 /** Mark onboarding as completed */
 export const setOnboardingCompleted = (completed: boolean): void =>
   setBoolean(StorageKeys.ONBOARDING_COMPLETED, completed);
+
+/** Check if the user has seen the Welcome screen */
+export const isWelcomeCompleted = (): boolean => getBoolean(StorageKeys.WELCOME_COMPLETED);
+
+/** Mark Welcome screen as seen */
+export const setWelcomeCompleted = (completed: boolean): void =>
+  setBoolean(StorageKeys.WELCOME_COMPLETED, completed);
 
 /** Check if biometric login is enabled */
 export const isBiometricEnabled = (): boolean => getBoolean(StorageKeys.BIOMETRIC_ENABLED);

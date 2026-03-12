@@ -1,30 +1,21 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { wp, hp, moderateScale } from '@utils/responsive';
+import { hp, moderateScale, wp } from '@utils/responsive';
 import { AppButton, AppText, ScreenContainer } from '@presentation/components';
-import { AuthScreenProps } from '@presentation/navigation/types';
-import { ScreenName } from '@presentation/navigation/screenName';
 import en from '@locales/en.json';
 
-type WelcomeScreenProps = AuthScreenProps<ScreenName.Welcome>;
+interface WelcomeScreenProps {
+  /** Called when user taps "Skip →" — go to Main without login */
+  onSkip: () => void;
+  /** Called when user taps "Create account" or "I already have an account" — go to Main, then Auth modal */
+  onAuth: () => void;
+}
 
-const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
-  const handleSkip = () => {
-    navigation.navigate(ScreenName.SignIn);
-  };
-
-  const handleCreateAccount = () => {
-    navigation.navigate(ScreenName.SignUp);
-  };
-
-  const handleHaveAccount = () => {
-    navigation.navigate(ScreenName.SignIn);
-  };
-
+const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onSkip, onAuth }) => {
   const headerContent = (
     <View style={styles.header}>
-      <TouchableOpacity onPress={handleSkip} style={styles.skipButton}>
+      <TouchableOpacity onPress={onSkip} style={styles.skipButton}>
         <AppText variant="bodySmall" color={Colors.textSecondary}>
           {en.skip}
         </AppText>
@@ -37,13 +28,8 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
 
   const footerContent = (
     <View style={styles.footer}>
-      <AppButton
-        title={en.welcome_create_account}
-        onPress={handleCreateAccount}
-        variant="primary"
-        size="lg"
-      />
-      <TouchableOpacity onPress={handleHaveAccount} style={styles.haveAccountButton}>
+      <AppButton title={en.welcome_create_account} onPress={onAuth} variant="primary" size="lg" />
+      <TouchableOpacity onPress={onAuth} style={styles.haveAccountButton}>
         <AppText variant="button" color={Colors.primary}>
           {en.welcome_have_account}
         </AppText>

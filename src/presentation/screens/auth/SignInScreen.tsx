@@ -1,15 +1,16 @@
 // Presentation - Sign In Screen (Social Login Landing)
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
-import { signInGoogleRequest, clearAuthError, biometricSignInRequest } from '@redux/auth/actions';
+import { biometricSignInRequest, clearAuthError, signInGoogleRequest } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
-import { wp, moderateScale } from '@utils/responsive';
+import { moderateScale, wp } from '@utils/responsive';
 import { AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import { useBiometricAuth } from '@presentation/hooks';
+import NavigationService from '@presentation/navigation/NavigationService';
 import en from '@locales/en.json';
 import SocialLoginSection from './SocialLoginSection';
 
@@ -36,7 +37,7 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
     }
   }, [error, dispatch]);
 
-  const handleGoBack = () => navigation.goBack();
+  const handleGoBack = () => NavigationService.goBack();
 
   // ─── Header ──────────────────────────────────────────
   const headerContent = (
@@ -46,7 +47,7 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
         style={styles.backButton}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
-        <Ionicons name="arrow-back" size={moderateScale(24)} color={Colors.textPrimary} />
+        <Ionicons name="close" size={moderateScale(24)} color={Colors.textPrimary} />
       </TouchableOpacity>
       <AppText variant="h3" style={styles.headerTitle}>
         {en.login_title}

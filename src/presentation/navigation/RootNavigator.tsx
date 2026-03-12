@@ -1,23 +1,37 @@
 // Navigation - Root Navigator
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RootStackParamList } from './types';
 import { ScreenName } from './screenName';
-import { useAppSelector } from '@lib/hooks';
 import AuthNavigator from './AuthNavigator';
 import MainNavigator from './MainNavigator';
-import { SplashScreen, OnboardingScreen } from '@presentation/screens/onboarding';
+import { OnboardingScreen, SplashScreen, WelcomeScreen } from '@presentation/screens/onboarding';
+import { isWelcomeCompleted, setWelcomeCompleted } from '@infrastructure/storage';
 
-type AppPhase = 'splash' | 'onboarding' | 'ready';
+type AppPhase = 'splash' | 'onboarding' | 'welcome' | 'ready';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const RootNavigator: React.FC = () => {
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
   const [phase, setPhase] = useState<AppPhase>('splash');
 
-  const handleSplashFinish = useCallback(() => setPhase('onboarding'), []);
-  const handleOnboardingFinish = useCallback(() => setPhase('ready'), []);
+  const handleSplashFinish = useCallback(() => {
+    if (isWelcomeCompleted()) {
+      // User has already seen Welcome — go straight to Main
+      setPhase('ready');
+    } else {
+      setPhase('onboarding');
+    }
+  }, []);
+
+  const handleOnboardingFinish = useCallback(() => {
+    setPhase('welcome');
+  }, []);
+
+  const handleWelcomeFinish = useCallback(() => {
+    setWelcomeCompleted(true);
+    setPhase('ready');
+  }, []);
 
   if (phase === 'splash') {
     return <SplashScreen onFinish={handleSplashFinish} />;
@@ -27,10 +41,18 @@ const RootNavigator: React.FC = () => {
     return <OnboardingScreen onFinish={handleOnboardingFinish} />;
   }
 
+  if (phase === 'welcome') {
+    return <WelcomeScreen onSkip={handleWelcomeFinish} onAuth={handleWelcomeFinish} />;
+  }
+
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name={ScreenName.Auth} component={AuthNavigator} />
       <Stack.Screen name={ScreenName.Main} component={MainNavigator} />
+      <Stack.Screen
+        name={ScreenName.Auth}
+        component={AuthNavigator}
+        options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+      />
     </Stack.Navigator>
   );
 };

@@ -6,12 +6,11 @@ import { ScreenName } from './screenName';
 
 // ─── Param Lists ──────────────────────────────────────────────
 export type RootStackParamList = {
-  [ScreenName.Auth]: undefined;
   [ScreenName.Main]: undefined;
+  [ScreenName.Auth]: undefined;
 };
 
 export type AuthStackParamList = {
-  [ScreenName.Welcome]: undefined;
   [ScreenName.SignIn]: undefined;
   [ScreenName.LoginEmail]: undefined;
   [ScreenName.LoginSuccess]: undefined;

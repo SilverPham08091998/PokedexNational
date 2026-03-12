@@ -1,14 +1,17 @@
 // Navigation - Main Bottom Tab Navigator
-import React from 'react';
+import React, { useCallback } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { MainTabParamList } from './types';
+import { MainTabParamList, RootStackParamList } from './types';
 import { ScreenName } from './screenName';
 import HomeNavigator from './HomeNavigator';
 import RegionNavigator from './RegionNavigator';
 import FavoritesNavigator from './FavoritesNavigator';
 import ProfileNavigator from './ProfileNavigator';
 import { Colors } from '@commons';
+import { useAppSelector } from '@lib/hooks';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import en from '@locales/en.json';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -37,6 +40,20 @@ const getTabBarIcon = (routeName: string, focused: boolean, color: string, size:
 };
 
 const MainNavigator: React.FC = () => {
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const rootNavigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  /** Intercept tab press — if the tab requires auth, open Auth modal instead */
+  const authGuardListener = useCallback(
+    (e: { preventDefault: () => void }) => {
+      if (!isAuthenticated) {
+        e.preventDefault();
+        rootNavigation.navigate(ScreenName.Auth);
+      }
+    },
+    [isAuthenticated, rootNavigation],
+  );
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -71,11 +88,13 @@ const MainNavigator: React.FC = () => {
         name={ScreenName.Favorites}
         component={FavoritesNavigator}
         options={{ tabBarLabel: en.favorites }}
+        listeners={{ tabPress: authGuardListener }}
       />
       <Tab.Screen
         name={ScreenName.Profile}
         component={ProfileNavigator}
         options={{ tabBarLabel: en.profile }}
+        listeners={{ tabPress: authGuardListener }}
       />
     </Tab.Navigator>
   );
