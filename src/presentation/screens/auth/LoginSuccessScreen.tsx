@@ -1,14 +1,15 @@
 // Presentation - Login Success Screen (Welcome Back)
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated } from 'react-native';
+import { Animated, Image, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppSelector } from '@lib/hooks';
 import { Colors, Spacing } from '@commons';
-import { wp, hp, moderateScale } from '@utils/responsive';
+import { hp, moderateScale, wp } from '@utils/responsive';
 import { AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import NavigationService from '@presentation/navigation/NavigationService';
+import { userImages } from '@assets/images';
 import en from '@locales/en.json';
 
 type LoginSuccessScreenProps = AuthScreenProps<ScreenName.LoginSuccess>;
@@ -65,7 +66,7 @@ const LoginSuccessScreen: React.FC<LoginSuccessScreenProps> = () => {
         ]}
       >
         <View style={styles.imagePlaceholder}>
-          <Ionicons name="people-outline" size={moderateScale(100)} color={Colors.primary} />
+          <Image source={userImages.user6} style={styles.heroImage} resizeMode="contain" />
         </View>
       </Animated.View>
 
@@ -116,10 +117,12 @@ const styles = StyleSheet.create({
     width: wp(220),
     height: wp(200),
     maxHeight: hp(250),
-    borderRadius: moderateScale(16),
-    backgroundColor: Colors.inputBackground,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  heroImage: {
+    width: wp(200),
+    height: wp(200),
   },
   content: {
     alignItems: 'center',

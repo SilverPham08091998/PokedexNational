@@ -47,7 +47,7 @@ export const setString = (key: string, value: string): void => {
 
 /** Delete a specific key from storage */
 export const deleteKey = (key: string): void => {
-  mmkv.remove(key);
+  mmkv.delete(key);
 };
 
 /** Clear all storage (e.g. on sign-out) */

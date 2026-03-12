@@ -1,13 +1,13 @@
 // Presentation - Sign Up Success Screen
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Animated, Image, StyleSheet, View } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { wp, moderateScale } from '@utils/responsive';
+import { wp } from '@utils/responsive';
 import { AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import NavigationService from '@presentation/navigation/NavigationService';
+import { userImages } from '@assets/images';
 import en from '@locales/en.json';
 
 type SignUpSuccessScreenProps = AuthScreenProps<ScreenName.SignUpSuccess>;
@@ -62,7 +62,7 @@ const SignUpSuccessScreen: React.FC<SignUpSuccessScreenProps> = () => {
         ]}
       >
         <View style={styles.imagePlaceholder}>
-          <Ionicons name="people-outline" size={moderateScale(100)} color={Colors.primary} />
+          <Image source={userImages.user7} style={styles.heroImage} resizeMode="contain" />
         </View>
       </Animated.View>
 
@@ -102,10 +102,12 @@ const styles = StyleSheet.create({
   imagePlaceholder: {
     width: wp(260),
     height: wp(220),
-    borderRadius: moderateScale(16),
-    backgroundColor: Colors.inputBackground,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  heroImage: {
+    width: wp(220),
+    height: wp(200),
   },
   content: {
     alignItems: 'center',

@@ -1,6 +1,6 @@
 // Presentation - Sign In Screen (Social Login Landing)
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { biometricSignInRequest, clearAuthError, signInGoogleRequest } from '@redux/auth/actions';
@@ -11,6 +11,7 @@ import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import { useBiometricAuth } from '@presentation/hooks';
 import NavigationService from '@presentation/navigation/NavigationService';
+import { userImages } from '@assets/images';
 import en from '@locales/en.json';
 import SocialLoginSection from './SocialLoginSection';
 
@@ -80,13 +81,7 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
       <View style={styles.contentWrapper}>
         {/* Illustration area */}
         <View style={styles.imageContainer}>
-          <View style={styles.imagePlaceholder}>
-            <Ionicons
-              name="person-circle-outline"
-              size={moderateScale(120)}
-              color={Colors.lightGray}
-            />
-          </View>
+          <Image source={userImages.user4} style={styles.heroImage} resizeMode="contain" />
         </View>
 
         {/* Welcome text */}
@@ -136,13 +131,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 0,
   },
-  imagePlaceholder: {
-    width: wp(180),
-    height: wp(180),
-    borderRadius: wp(90),
-    backgroundColor: Colors.inputBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
+  heroImage: {
+    width: wp(220),
+    height: wp(220),
   },
   content: {
     alignItems: 'center',

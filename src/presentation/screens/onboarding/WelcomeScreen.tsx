@@ -1,8 +1,9 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { hp, moderateScale, wp } from '@utils/responsive';
+import { hp, wp } from '@utils/responsive';
 import { AppButton, AppText, ScreenContainer } from '@presentation/components';
+import { userImages } from '@assets/images';
 import en from '@locales/en.json';
 
 interface WelcomeScreenProps {
@@ -47,7 +48,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onSkip, onAuth }) => {
       <View style={styles.contentWrapper}>
         {/* Illustration area */}
         <View style={styles.imageContainer}>
-          <View style={styles.imagePlaceholder} />
+          <Image source={userImages.user3} style={styles.welcomeImage} resizeMode="contain" />
         </View>
 
         {/* Content */}
@@ -93,12 +94,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 0,
   },
-  imagePlaceholder: {
-    width: wp(240),
-    height: hp(280),
-    maxHeight: wp(220),
-    borderRadius: moderateScale(16),
-    backgroundColor: Colors.lightGray,
+  welcomeImage: {
+    width: wp(260),
+    height: hp(300),
+    maxHeight: wp(260),
   },
   content: {
     alignItems: 'center',

@@ -1,8 +1,8 @@
 // Presentation - Type Filter Content (used with BottomSheetManager)
 import React, { useEffect } from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Spacing, TypeColors, TypeIcons, ALL_TYPES, capitalizeType } from '@commons';
+import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { ALL_TYPES, capitalizeType, Colors, Spacing, TypeColors, TypeImages } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import AppText from './AppText';
 import { BottomSheetManager } from './BottomSheetManager';
@@ -56,7 +56,7 @@ const TypeFilterContent: React.FC<Omit<TypeFilterOverlayProps, 'visible'>> = ({
         {ALL_TYPES.map((type) => {
           const isSelected = selectedType === type;
           const bgColor = TypeColors[type] ?? Colors.gray;
-          const iconName = TypeIcons[type] ?? 'help-circle-outline';
+          const imageSource = TypeImages[type];
 
           return (
             <TouchableOpacity
@@ -74,11 +74,13 @@ const TypeFilterContent: React.FC<Omit<TypeFilterOverlayProps, 'visible'>> = ({
                   { backgroundColor: isSelected ? 'rgba(255,255,255,0.3)' : bgColor },
                 ]}
               >
-                <MaterialCommunityIcons
-                  name={iconName}
-                  size={moderateScale(12)}
-                  color={Colors.white}
-                />
+                {imageSource && (
+                  <Image
+                    source={imageSource}
+                    style={{ width: moderateScale(12), height: moderateScale(12) }}
+                    resizeMode="contain"
+                  />
+                )}
               </View>
               <AppText
                 variant="bodySmall"

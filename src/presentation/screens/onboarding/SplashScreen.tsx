@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { StyleSheet, Animated } from 'react-native';
-import { Colors } from '@commons';
-import { fp } from '@utils/responsive';
-import { AppText, ScreenContainer } from '@presentation/components';
+import { Animated, Image, StyleSheet } from 'react-native';
+import { wp } from '@utils/responsive';
+import { ScreenContainer } from '@presentation/components';
+import { splashImage } from '@assets/images';
 
 interface SplashScreenProps {
   onFinish: () => void;
@@ -41,9 +41,7 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
       <Animated.View
         style={[styles.logoContainer, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}
       >
-        <AppText variant="h1" color={Colors.white} style={styles.logoText}>
-          Pokédex
-        </AppText>
+        <Image source={splashImage} style={styles.splashImage} resizeMode="contain" />
       </Animated.View>
     </ScreenContainer>
   );
@@ -58,10 +56,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoText: {
-    fontSize: fp(48),
-    fontWeight: 'bold',
-    fontStyle: 'italic',
+  splashImage: {
+    width: wp(280),
+    height: wp(280),
   },
 });
 

@@ -1,14 +1,15 @@
 // Presentation - Sign Up Screen (Social Landing)
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
-import { signInGoogleRequest, clearAuthError } from '@redux/auth/actions';
+import { clearAuthError, signInGoogleRequest } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
-import { wp, moderateScale } from '@utils/responsive';
+import { moderateScale, wp } from '@utils/responsive';
 import { AppButton, AppText, ScreenContainer } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
+import { userImages } from '@assets/images';
 import en from '@locales/en.json';
 
 type SignUpScreenProps = AuthScreenProps<ScreenName.SignUp>;
@@ -65,9 +66,7 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
       {/* Illustration area */}
       <View style={styles.contentWrapper}>
         <View style={styles.imageContainer}>
-          <View style={styles.imagePlaceholder}>
-            <Ionicons name="person-add-outline" size={moderateScale(80)} color={Colors.primary} />
-          </View>
+          <Image source={userImages.user5} style={styles.heroImage} resizeMode="contain" />
         </View>
 
         {/* Welcome text */}
@@ -153,13 +152,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 0,
   },
-  imagePlaceholder: {
-    width: wp(180),
-    height: wp(180),
-    borderRadius: moderateScale(16),
-    backgroundColor: Colors.inputBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
+  heroImage: {
+    width: wp(220),
+    height: wp(220),
   },
   content: {
     alignItems: 'center',

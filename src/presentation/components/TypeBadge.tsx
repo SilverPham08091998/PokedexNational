@@ -1,8 +1,7 @@
-// Presentation - Pokémon Type Badge Component (Icon + Label)
+// Presentation - Pokémon Type Badge Component (Image + Label)
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { TypeColors, TypeIcons, capitalizeType } from '@commons';
+import { Image, StyleSheet, View } from 'react-native';
+import { capitalizeType, TypeColors, TypeImages } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import AppText from './AppText';
 
@@ -15,7 +14,7 @@ interface TypeBadgeProps {
 
 const TypeBadge: React.FC<TypeBadgeProps> = ({ type, size = 'sm', iconOnly = false }) => {
   const bgColor = TypeColors[type] ?? '#AAA';
-  const iconName = TypeIcons[type] ?? 'help-circle-outline';
+  const imageSource = TypeImages[type];
 
   const sizeConfig = SIZE_MAP[size];
 
@@ -32,14 +31,38 @@ const TypeBadge: React.FC<TypeBadgeProps> = ({ type, size = 'sm', iconOnly = fal
           },
         ]}
       >
-        <MaterialCommunityIcons name={iconName} size={sizeConfig.iconSize} color="#FFF" />
+        {imageSource && (
+          <Image
+            source={imageSource}
+            style={{ width: sizeConfig.iconSize, height: sizeConfig.iconSize }}
+            resizeMode="contain"
+          />
+        )}
       </View>
     );
   }
 
   return (
     <View style={[styles.badge, { backgroundColor: bgColor }, sizeConfig.badgeStyle]}>
-      <MaterialCommunityIcons name={iconName} size={sizeConfig.iconSize} color="#FFF" />
+      {/* White circle with type image */}
+      <View
+        style={[
+          styles.imageCircle,
+          {
+            width: sizeConfig.imageCircleSize,
+            height: sizeConfig.imageCircleSize,
+            borderRadius: sizeConfig.imageCircleSize / 2,
+          },
+        ]}
+      >
+        {imageSource && (
+          <Image
+            source={imageSource}
+            style={{ width: sizeConfig.imageInCircle, height: sizeConfig.imageInCircle }}
+            resizeMode="contain"
+          />
+        )}
+      </View>
       <AppText variant="caption" color="#FFF" style={sizeConfig.textStyle}>
         {capitalizeType(type)}
       </AppText>
@@ -51,10 +74,13 @@ const SIZE_MAP = {
   sm: {
     iconSize: moderateScale(10),
     circleSize: moderateScale(22),
+    imageCircleSize: moderateScale(20),
+    imageInCircle: moderateScale(12),
     badgeStyle: {
-      paddingHorizontal: moderateScale(8),
+      paddingLeft: moderateScale(3),
+      paddingRight: moderateScale(10),
       paddingVertical: moderateScale(3),
-      gap: moderateScale(3),
+      gap: moderateScale(5),
     },
     textStyle: {
       fontSize: moderateScale(10),
@@ -64,10 +90,13 @@ const SIZE_MAP = {
   md: {
     iconSize: moderateScale(14),
     circleSize: moderateScale(30),
+    imageCircleSize: moderateScale(26),
+    imageInCircle: moderateScale(16),
     badgeStyle: {
-      paddingHorizontal: moderateScale(12),
-      paddingVertical: moderateScale(5),
-      gap: moderateScale(5),
+      paddingLeft: moderateScale(4),
+      paddingRight: moderateScale(12),
+      paddingVertical: moderateScale(4),
+      gap: moderateScale(6),
     },
     textStyle: {
       fontSize: moderateScale(12),
@@ -77,10 +106,13 @@ const SIZE_MAP = {
   lg: {
     iconSize: moderateScale(18),
     circleSize: moderateScale(40),
+    imageCircleSize: moderateScale(34),
+    imageInCircle: moderateScale(20),
     badgeStyle: {
-      paddingHorizontal: moderateScale(16),
-      paddingVertical: moderateScale(8),
-      gap: moderateScale(6),
+      paddingLeft: moderateScale(5),
+      paddingRight: moderateScale(16),
+      paddingVertical: moderateScale(5),
+      gap: moderateScale(8),
     },
     textStyle: {
       fontSize: moderateScale(14),
@@ -97,6 +129,11 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   iconCircle: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  imageCircle: {
+    backgroundColor: 'rgba(255,255,255,0.4)',
     justifyContent: 'center',
     alignItems: 'center',
   },

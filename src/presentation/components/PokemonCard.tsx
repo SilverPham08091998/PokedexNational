@@ -1,14 +1,14 @@
 // Presentation - Pokémon Card Component
 import React, { useCallback } from 'react';
-import { View, StyleSheet, Image, Pressable } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
   FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, TypeColorsLight, formatPokemonId, formatPokemonName } from '@commons';
+import { Colors, formatPokemonId, formatPokemonName, Spacing, TypeColors } from '@commons';
 import { moderateScale, wp } from '@utils/responsive';
 import { PokemonListItem } from '@domain/entities/Pokemon';
 import AppText from './AppText';
@@ -35,7 +35,7 @@ const PokemonCard: React.FC<PokemonCardProps> = ({
   index = 0,
 }) => {
   const primaryType = pokemon.types[0]?.name ?? 'normal';
-  const bgColor = TypeColorsLight[primaryType] ?? Colors.inputBackground;
+  const bgColor = TypeColors[primaryType] ?? Colors.inputBackground;
 
   const cardScale = useSharedValue(1);
   const heartScale = useSharedValue(1);

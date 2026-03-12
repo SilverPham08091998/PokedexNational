@@ -1,72 +1,51 @@
-// Commons - Pokémon Type Colors, Icons & Utilities
-import type { ComponentProps } from 'react';
-import type { MaterialCommunityIcons } from '@expo/vector-icons';
-
-type MCIconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+// Commons - Pokémon Type Colors, Images & Utilities
+import { ImageSourcePropType } from 'react-native';
+import { typeImages } from '@assets/images';
 
 export const TypeColors: Record<string, string> = {
-  normal: '#A8A77A',
-  fire: '#EE8130',
-  water: '#6390F0',
-  electric: '#F7D02C',
-  grass: '#7AC74C',
-  ice: '#96D9D6',
-  fighting: '#C22E28',
-  poison: '#A33EA1',
-  ground: '#E2BF65',
-  flying: '#A98FF3',
-  psychic: '#F95587',
-  bug: '#A6B91A',
-  rock: '#B6A136',
-  ghost: '#735797',
-  dragon: '#6F35FC',
-  dark: '#705746',
-  steel: '#B7B7CE',
-  fairy: '#D685AD',
+  normal: '#919AA2',
+  fire: '#FF9D55',
+  water: '#5090D6',
+  electric: '#F4D23C',
+  grass: '#63BC5A',
+  ice: '#73CEC0',
+  fighting: '#CE416B',
+  poison: '#B567CE',
+  ground: '#D97845',
+  flying: '#89AAE3',
+  psychic: '#FA7179',
+  bug: '#91C12F',
+  rock: '#C5B78C',
+  ghost: '#5269AD',
+  dragon: '#0B6DC3',
+  dark: '#5A5465',
+  steel: '#5A8EA2',
+  fairy: '#EC8FE6',
 };
 
 export const TypeColorsLight: Record<string, string> = {
-  normal: '#C6C6A7',
-  fire: '#F5AC78',
-  water: '#9DB7F5',
-  electric: '#FAE078',
-  grass: '#A7DB8D',
-  ice: '#BCE6E6',
-  fighting: '#D67873',
-  poison: '#C183C1',
-  ground: '#EBD69D',
-  flying: '#C6B7F5',
-  psychic: '#FA92B2',
-  bug: '#C6D16E',
-  rock: '#D1C17D',
-  ghost: '#A292BC',
-  dragon: '#A27DFA',
-  dark: '#A29288',
-  steel: '#D1D1E0',
-  fairy: '#F4BDC9',
+  normal: '#F1F2F3',
+  fire: '#FCF3EB',
+  water: '#EBF1F8',
+  electric: '#FBF8E9',
+  grass: '#EDF6EC',
+  ice: '#F1FBF9',
+  fighting: '#F8E9EE',
+  poison: '#F5EDF8',
+  ground: '#F9EFEA',
+  flying: '#F1F4FA',
+  psychic: '#FCEEEF',
+  bug: '#F1F6E8',
+  rock: '#F7F5F1',
+  ghost: '#EBEDF4',
+  dragon: '#E4EEF6',
+  dark: '#ECEBED',
+  steel: '#ECF1F3',
+  fairy: '#FBF1FA',
 };
 
-/** Icon name for each Pokémon type (MaterialCommunityIcons) */
-export const TypeIcons: Record<string, MCIconName> = {
-  normal: 'circle-outline',
-  fire: 'fire',
-  water: 'water',
-  electric: 'flash',
-  grass: 'leaf',
-  ice: 'snowflake',
-  fighting: 'boxing-glove',
-  poison: 'skull-crossbones-outline',
-  ground: 'terrain',
-  flying: 'feather',
-  psychic: 'eye-outline',
-  bug: 'bug-outline',
-  rock: 'diamond-stone',
-  ghost: 'ghost-outline',
-  dragon: 'trophy-outline',
-  dark: 'moon-waning-crescent',
-  steel: 'shield-half-full',
-  fairy: 'star-four-points-outline',
-};
+/** Image source for each Pokémon type */
+export const TypeImages: Record<string, ImageSourcePropType> = typeImages;
 
 /** All 18 Pokémon types */
 export const ALL_TYPES = Object.keys(TypeColors);

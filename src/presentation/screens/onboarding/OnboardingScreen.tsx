@@ -1,8 +1,9 @@
-import React, { useRef, useCallback } from 'react';
-import { View, StyleSheet, FlatList, ViewToken } from 'react-native';
+import React, { useCallback, useRef } from 'react';
+import { FlatList, Image, ImageSourcePropType, StyleSheet, View, ViewToken } from 'react-native';
 import { Colors, Spacing } from '@commons';
-import { wp, hp, moderateScale, getScreenWidth } from '@utils/responsive';
+import { getScreenWidth, hp, moderateScale, wp } from '@utils/responsive';
 import { AppButton, AppText, ScreenContainer } from '@presentation/components';
+import { userImages } from '@assets/images';
 import en from '@locales/en.json';
 
 interface OnboardingItem {
@@ -10,6 +11,7 @@ interface OnboardingItem {
   title: string;
   description: string;
   buttonText: string;
+  image: ImageSourcePropType;
 }
 
 const DATA: OnboardingItem[] = [
@@ -18,12 +20,14 @@ const DATA: OnboardingItem[] = [
     title: en.onboarding_title_1,
     description: en.onboarding_desc_1,
     buttonText: en.onboarding_button_continue,
+    image: userImages.user1,
   },
   {
     id: '2',
     title: en.onboarding_title_2,
     description: en.onboarding_desc_2,
     buttonText: en.onboarding_button_start,
+    image: userImages.user2,
   },
 ];
 
@@ -59,7 +63,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onFinish }) => {
     ({ item, index }: { item: OnboardingItem; index: number }) => (
       <View style={styles.slide}>
         <View style={styles.imageContainer}>
-          <View style={styles.imagePlaceholder} />
+          <Image source={item.image} style={styles.slideImage} resizeMode="contain" />
         </View>
 
         <View style={styles.content}>
@@ -126,12 +130,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 0,
   },
-  imagePlaceholder: {
-    width: wp(220),
-    height: hp(280),
-    maxHeight: wp(220),
-    borderRadius: moderateScale(16),
-    backgroundColor: Colors.lightGray,
+  slideImage: {
+    width: wp(260),
+    height: hp(300),
+    maxHeight: wp(260),
   },
   content: {
     flexShrink: 0,

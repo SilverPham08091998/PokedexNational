@@ -1,17 +1,18 @@
-// Presentation - Favorites Screen (Grid of favorited Pokémon)
-import React, { useEffect, useMemo, useCallback } from 'react';
-import { View, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
+// Presentation - Favorites Screen (List of favorited Pokémon with swipe-to-delete)
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import { PokemonListItem } from '@domain/entities/Pokemon';
 import { REGIONS } from '@domain/entities/Region';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
-import { fetchPokemonRequest, toggleFavorite, loadFavorites } from '@redux/pokemon';
-import { AppText, PokemonCard, ScreenContainer } from '@presentation/components';
+import { fetchPokemonRequest, loadFavorites, toggleFavorite } from '@redux/pokemon';
+import { AppText, ScreenContainer } from '@presentation/components';
 import { FavoritesStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import en from '@locales/en.json';
+import FavoritePokemonItem from './FavoritePokemonItem';
 
 type Props = FavoritesStackScreenProps<ScreenName.FavoritesMain>;
 
@@ -52,7 +53,7 @@ const FavoritesScreen: React.FC<Props> = ({ navigation }) => {
     [navigation],
   );
 
-  const handleToggleFavorite = useCallback(
+  const handleRemoveFavorite = useCallback(
     (id: number) => {
       dispatch(toggleFavorite(id));
     },
@@ -61,15 +62,14 @@ const FavoritesScreen: React.FC<Props> = ({ navigation }) => {
 
   const renderItem = useCallback(
     ({ item, index }: { item: PokemonListItem; index: number }) => (
-      <PokemonCard
+      <FavoritePokemonItem
         pokemon={item}
-        isFavorite={true}
         onPress={handlePokemonPress}
-        onToggleFavorite={handleToggleFavorite}
+        onRemove={handleRemoveFavorite}
         index={index}
       />
     ),
-    [handlePokemonPress, handleToggleFavorite],
+    [handlePokemonPress, handleRemoveFavorite],
   );
 
   const isStillLoading = isLoadingList && favoritePokemon.length === 0 && favoriteIds.length > 0;
@@ -85,8 +85,6 @@ const FavoritesScreen: React.FC<Props> = ({ navigation }) => {
           data={favoritePokemon}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
-          numColumns={2}
-          columnWrapperStyle={favoritePokemon.length > 0 ? styles.row : undefined}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
@@ -128,9 +126,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.xxl,
     flexGrow: 1,
-  },
-  row: {
-    justifyContent: 'space-between',
   },
   header: {
     paddingTop: Spacing.md,
