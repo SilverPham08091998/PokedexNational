@@ -1,23 +1,23 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  View,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
   StyleProp,
+  StyleSheet,
+  TextInput,
   TextInputProps,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
 import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
+  Easing,
   interpolate,
   interpolateColor,
-  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
-import { Colors, Spacing, Typography } from '@commons';
+import { Colors, Spacing } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import { Ionicons } from '@expo/vector-icons';
 import AppText from './AppText';
@@ -47,8 +47,10 @@ const INPUT_HEIGHT = moderateScale(56);
 const ICON_SIZE = moderateScale(20);
 const ACTIVE_LABEL_FONT = moderateScale(12);
 const INACTIVE_LABEL_FONT = moderateScale(14);
-// How far the label translates upward from center when active
-const LABEL_TRANSLATE_Y = -(INPUT_HEIGHT / 2 - moderateScale(2));
+const LABEL_LINE_HEIGHT = moderateScale(20);
+// Label rests at vertical center; when active it moves up to sit on the top border
+const LABEL_TRANSLATE_Y =
+  -(INPUT_HEIGHT / 2 - LABEL_LINE_HEIGHT / 2 + moderateScale(2)) - moderateScale(10);
 
 const ANIM_CONFIG = {
   duration: 200,
@@ -282,8 +284,10 @@ const styles = StyleSheet.create({
   },
   labelContainer: {
     position: 'absolute',
+    top: 0,
     left: 16,
-    top: (INPUT_HEIGHT + 10) / 2 - 20,
+    height: '100%',
+    justifyContent: 'center',
     zIndex: 2,
   },
   labelBackground: {
@@ -295,17 +299,18 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontSize: INACTIVE_LABEL_FONT,
-    lineHeight: moderateScale(20),
+    lineHeight: LABEL_LINE_HEIGHT,
     fontWeight: '400',
     color: Colors.gray,
   },
   input: {
-    ...Typography.body,
     color: Colors.textPrimary,
     paddingHorizontal: Spacing.md,
+    paddingVertical: 0,
     flex: 1,
     height: '100%',
     textAlignVertical: 'center',
+    fontSize: moderateScale(16),
   },
   inputWithLeftIcon: {
     paddingLeft: Spacing.sm,
