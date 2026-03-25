@@ -1,4 +1,6 @@
 // Presentation - Pokémon Detail Screen
+// Independent screen used by PokemonDetailNavigator.
+// Sub-components live in shared/pokemonDetail/ for reuse.
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { ActivityIndicator, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
@@ -23,12 +25,11 @@ import {
   GenderSection,
   TYPE_WEAKNESSES,
   WeaknessesSection,
-} from './pokemonDetail';
+} from '@presentation/screens/pokemon-detail/components';
+import { PokemonDetailScreenProps, ScreenName } from '@presentation/navigation';
 import en from '@locales/en.json';
-import { FavoritesStackScreenProps, ScreenName } from '@presentation/navigation';
 
-// Accept any stack that passes { pokemonId: number } as params
-type Props = FavoritesStackScreenProps<ScreenName.FavoritesPokemonDetail>;
+type Props = PokemonDetailScreenProps<ScreenName.PokemonDetailMain>;
 
 const PokemonDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const { pokemonId } = route.params;
@@ -52,10 +53,10 @@ const PokemonDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const handleEvolutionPress = useCallback(
     (id: number) => {
       if (id !== pokemonId) {
-        navigation.push(route.name, { pokemonId: id });
+        navigation.push(ScreenName.PokemonDetailMain, { pokemonId: id });
       }
     },
-    [navigation, pokemonId, route.name],
+    [navigation, pokemonId],
   );
 
   // Compute weaknesses from types
@@ -198,7 +199,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  // ─── Hero gradient ────────────────────────────
   heroGradient: {
     alignItems: 'center',
     borderBottomLeftRadius: moderateScale(32),
@@ -234,7 +234,6 @@ const styles = StyleSheet.create({
     width: wp(180),
     height: wp(180),
   },
-  // ─── Scrollable content ───────────────────────
   scrollContent: {
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.lg,

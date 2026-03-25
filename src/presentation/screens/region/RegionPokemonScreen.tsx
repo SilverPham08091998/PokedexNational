@@ -1,17 +1,17 @@
 // Presentation - Region Pokémon Screen (Grid list with type filter + sort)
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Colors } from '@commons';
 import { REGIONS } from '@domain/entities/Region';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import {
-  fetchPokemonRequest,
-  toggleFavorite,
-  setTypeFilter,
-  setSortOrder,
   clearFilters,
+  fetchPokemonRequest,
+  setSortOrder,
+  setTypeFilter,
+  toggleFavorite,
 } from '@redux/pokemon';
 import type { SortOrder } from '@redux/pokemon/types';
-import { ScreenContainer, TypeFilterOverlay, SortOverlay } from '@presentation/components';
+import { ScreenContainer, SortOverlay, TypeFilterOverlay } from '@presentation/components';
 import { RegionStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import PokemonGridList from '../home/PokemonGridList';
@@ -78,7 +78,11 @@ const RegionPokemonScreen: React.FC<Props> = ({ navigation, route }) => {
 
   // Handlers
   const handlePokemonPress = useCallback(
-    (id: number) => navigation.navigate(ScreenName.RegionPokemonDetail, { pokemonId: id }),
+    (id: number) =>
+      navigation.navigate(ScreenName.RegionPokemonDetail, {
+        screen: ScreenName.PokemonDetailMain,
+        params: { pokemonId: id },
+      }),
     [navigation],
   );
 

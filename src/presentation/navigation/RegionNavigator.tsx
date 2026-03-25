@@ -3,8 +3,8 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RegionStackParamList } from './types';
 import { ScreenName } from './screenName';
-import { RegionScreen, RegionPokemonScreen } from '@presentation/screens/region';
-import { PokemonDetailScreen } from '@presentation/screens/shared';
+import { RegionPokemonScreen, RegionScreen } from '@presentation/screens/region';
+import PokemonDetailNavigator from './PokemonDetailNavigator';
 
 const Stack = createNativeStackNavigator<RegionStackParamList>();
 
@@ -13,7 +13,7 @@ const RegionNavigator: React.FC = () => {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name={ScreenName.RegionMain} component={RegionScreen} />
       <Stack.Screen name={ScreenName.RegionPokemon} component={RegionPokemonScreen} />
-      <Stack.Screen name={ScreenName.RegionPokemonDetail} component={PokemonDetailScreen} />
+      <Stack.Screen name={ScreenName.RegionPokemonDetail} component={PokemonDetailNavigator} />
     </Stack.Navigator>
   );
 };

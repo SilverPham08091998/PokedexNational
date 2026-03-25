@@ -1,7 +1,7 @@
 // Navigation - Type Definitions
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { CompositeScreenProps } from '@react-navigation/native';
+import { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import { ScreenName } from './screenName';
 
 // ─── Param Lists ──────────────────────────────────────────────
@@ -30,20 +30,25 @@ export type MainTabParamList = {
   [ScreenName.Profile]: undefined;
 };
 
+// Pokemon Detail stack (independent, embedded in each tab navigator)
+export type PokemonDetailStackParamList = {
+  [ScreenName.PokemonDetailMain]: { pokemonId: number };
+};
+
 export type HomeStackParamList = {
   [ScreenName.HomeMain]: undefined;
-  [ScreenName.HomePokemonDetail]: { pokemonId: number };
+  [ScreenName.HomePokemonDetail]: NavigatorScreenParams<PokemonDetailStackParamList>;
 };
 
 export type RegionStackParamList = {
   [ScreenName.RegionMain]: undefined;
   [ScreenName.RegionPokemon]: { regionId: number; regionName: string };
-  [ScreenName.RegionPokemonDetail]: { pokemonId: number };
+  [ScreenName.RegionPokemonDetail]: NavigatorScreenParams<PokemonDetailStackParamList>;
 };
 
 export type FavoritesStackParamList = {
   [ScreenName.FavoritesMain]: undefined;
-  [ScreenName.FavoritesPokemonDetail]: { pokemonId: number };
+  [ScreenName.FavoritesPokemonDetail]: NavigatorScreenParams<PokemonDetailStackParamList>;
 };
 
 export type ProfileStackParamList = {
@@ -110,3 +115,7 @@ export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> = Com
     NativeStackScreenProps<RootStackParamList>
   >
 >;
+
+// Pokemon Detail stack — can be nested inside any tab navigator
+export type PokemonDetailScreenProps<T extends keyof PokemonDetailStackParamList> =
+  NativeStackScreenProps<PokemonDetailStackParamList, T>;

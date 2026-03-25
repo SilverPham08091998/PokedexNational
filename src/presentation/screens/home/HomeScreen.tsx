@@ -1,20 +1,20 @@
 // Presentation - Home Screen (All Pokémon grid with search, type filter & sort)
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Colors } from '@commons';
 import { REGIONS } from '@domain/entities/Region';
 import { PokemonListItem } from '@domain/entities/Pokemon';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import {
-  fetchPokemonRequest,
-  toggleFavorite,
-  loadFavorites,
-  setTypeFilter,
-  setSortOrder,
   clearFilters,
+  fetchPokemonRequest,
+  loadFavorites,
+  setSortOrder,
+  setTypeFilter,
+  toggleFavorite,
 } from '@redux/pokemon';
 import { searchPokemonUseCase } from '@di/container';
 import type { SortOrder } from '@redux/pokemon/types';
-import { ScreenContainer, TypeFilterOverlay, SortOverlay } from '@presentation/components';
+import { ScreenContainer, SortOverlay, TypeFilterOverlay } from '@presentation/components';
 import { HomeStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import HomeHeader from './HomeHeader';
@@ -92,7 +92,11 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   // Handlers
   const handlePokemonPress = useCallback(
-    (id: number) => navigation.navigate(ScreenName.HomePokemonDetail, { pokemonId: id }),
+    (id: number) =>
+      navigation.navigate(ScreenName.HomePokemonDetail, {
+        screen: ScreenName.PokemonDetailMain,
+        params: { pokemonId: id },
+      }),
     [navigation],
   );
 

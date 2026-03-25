@@ -4,7 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { HomeStackParamList } from './types';
 import { ScreenName } from './screenName';
 import { HomeScreen } from '@presentation/screens/home';
-import { PokemonDetailScreen } from '@presentation/screens/shared';
+import PokemonDetailNavigator from './PokemonDetailNavigator';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
@@ -12,7 +12,7 @@ const HomeNavigator: React.FC = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name={ScreenName.HomeMain} component={HomeScreen} />
-      <Stack.Screen name={ScreenName.HomePokemonDetail} component={PokemonDetailScreen} />
+      <Stack.Screen name={ScreenName.HomePokemonDetail} component={PokemonDetailNavigator} />
     </Stack.Navigator>
   );
 };

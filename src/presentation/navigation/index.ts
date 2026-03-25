@@ -5,6 +5,8 @@ export { default as HomeNavigator } from './HomeNavigator';
 export { default as RegionNavigator } from './RegionNavigator';
 export { default as FavoritesNavigator } from './FavoritesNavigator';
 export { default as ProfileNavigator } from './ProfileNavigator';
+export { default as PokemonDetailNavigator } from './PokemonDetailNavigator';
 export { default as NavigationService } from './NavigationService';
+export { useNavigateToPokemonDetail } from './useNavigateToPokemonDetail';
 export { ScreenName } from './screenName';
 export * from './types';

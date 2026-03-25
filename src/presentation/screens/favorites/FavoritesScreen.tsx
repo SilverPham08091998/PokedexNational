@@ -48,7 +48,10 @@ const FavoritesScreen: React.FC<Props> = ({ navigation }) => {
 
   const handlePokemonPress = useCallback(
     (id: number) => {
-      navigation.navigate(ScreenName.FavoritesPokemonDetail, { pokemonId: id });
+      navigation.navigate(ScreenName.FavoritesPokemonDetail, {
+        screen: ScreenName.PokemonDetailMain,
+        params: { pokemonId: id },
+      });
     },
     [navigation],
   );
