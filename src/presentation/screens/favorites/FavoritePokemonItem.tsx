@@ -1,7 +1,7 @@
 // Favorites — Swipeable Pokémon Row Item
 // Horizontal card: info left, image right. Swipe left reveals delete action.
 import React, { useCallback } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeInDown,
   interpolate,
@@ -11,19 +11,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import {
-  Colors,
-  formatPokemonName,
-  Spacing,
-  TypeColors,
-  TypeColorsLight,
-  TypeImages,
-} from '@commons';
+import { Colors, formatPokemonName, Spacing, TypeColorsLight } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import { PokemonListItem } from '@domain/entities/Pokemon';
-import { AppText, TypeBadge } from '@presentation/components';
-import MaskedView from '@react-native-masked-view/masked-view';
+import { AppText, PokemonImageArea, TypeBadge } from '@presentation/components';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -53,9 +44,6 @@ const FavoritePokemonItem: React.FC<FavoritePokemonItemProps> = ({
 }) => {
   const primaryType = pokemon.types[0]?.name ?? 'normal';
   const bgColor = TypeColorsLight[primaryType] ?? Colors.inputBackground;
-  const imageAreaColor = TypeColors[primaryType] ?? Colors.gray;
-  const imageAreaLightColor = TypeColorsLight[primaryType] ?? Colors.lightGray;
-  const typeImageSource = TypeImages[primaryType];
 
   // ─── Swipe animation ────────────────────────────────────
   const translateX = useSharedValue(0);
@@ -164,44 +152,14 @@ const FavoritePokemonItem: React.FC<FavoritePokemonItemProps> = ({
           </View>
 
           {/* Right: Image area with gradient background */}
-          <View style={{ ...styles.imageArea, backgroundColor: imageAreaColor }}>
-            {/* Type image as decoration */}
-            {typeImageSource && (
-              <MaskedView
-                style={styles.typeImageMaskContainer}
-                maskElement={
-                  <Image
-                    source={typeImageSource}
-                    style={styles.typeImageDeco}
-                    resizeMode="contain"
-                  />
-                }
-              >
-                <LinearGradient
-                  colors={[
-                    '#ffffff',
-                    '#ffffff',
-                    imageAreaLightColor,
-                    imageAreaLightColor,
-                    imageAreaColor,
-                    imageAreaColor,
-                  ]}
-                  locations={[0, 0.15, 0.35, 0.55, 0.8, 1]}
-                  start={{ x: 0.45, y: 0.32 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{ flex: 1 }}
-                />
-              </MaskedView>
-            )}
-
-            {/* Pokémon image */}
-            <Image source={{ uri: pokemon.imageUrl }} style={styles.image} resizeMode="contain" />
-
-            {/* Heart badge */}
-            <View style={styles.heartBadge}>
-              <Ionicons name="heart-outline" size={moderateScale(14)} color={Colors.white} />
-            </View>
-          </View>
+          <PokemonImageArea
+            primaryType={primaryType}
+            imageUrl={pokemon.imageUrl}
+            width={IMAGE_AREA_WIDTH}
+            imageSize={IMAGE_SIZE}
+            typeIconSize={TYPE_ICON_SIZE}
+            borderRadius={CARD_RADIUS}
+          />
         </AnimatedPressable>
       </GestureDetector>
     </Animated.View>
@@ -259,49 +217,6 @@ const styles = StyleSheet.create({
   types: {
     flexDirection: 'row',
     gap: moderateScale(6),
-  },
-  // ─── Image area (right side) ──────────────────────
-  imageArea: {
-    width: IMAGE_AREA_WIDTH,
-    borderTopRightRadius: CARD_RADIUS,
-    borderBottomRightRadius: CARD_RADIUS,
-    borderTopLeftRadius: moderateScale(16),
-    borderBottomLeftRadius: moderateScale(16),
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  typeImageDeco: {
-    position: 'absolute',
-    width: TYPE_ICON_SIZE,
-    height: TYPE_ICON_SIZE,
-  },
-  typeImageMaskContainer: {
-    position: 'absolute',
-    width: TYPE_ICON_SIZE,
-    height: TYPE_ICON_SIZE,
-    alignSelf: 'center',
-    opacity: 0.7,
-  },
-  image: {
-    width: IMAGE_SIZE,
-    height: IMAGE_SIZE,
-    zIndex: 1,
-  },
-  heartBadge: {
-    position: 'absolute',
-    top: moderateScale(8),
-    right: moderateScale(8),
-    width: moderateScale(30),
-    height: moderateScale(30),
-    borderRadius: moderateScale(15),
-    backgroundColor: 'rgba(0,0,0,0.2)',
-    borderWidth: moderateScale(1.5),
-    borderColor: 'rgba(255,255,255,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 2,
   },
 });
 

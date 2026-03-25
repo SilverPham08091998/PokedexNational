@@ -1,10 +1,8 @@
 // PokemonDetail — Weaknesses Section Sub-component
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
-import { Colors, Spacing } from '@commons';
-import { moderateScale } from '@utils/responsive';
-import { capitalizeType } from '@commons';
+import { Spacing } from '@commons';
 import { AppText, TypeBadge } from '@presentation/components';
 import en from '@locales/en.json';
 
@@ -13,23 +11,34 @@ interface WeaknessesSectionProps {
   accentColor: string;
 }
 
-const WeaknessesSection: React.FC<WeaknessesSectionProps> = ({ weaknesses, accentColor }) => (
-  <Animated.View entering={FadeInUp.delay(650).duration(400)}>
-    <AppText variant="h3" style={[styles.sectionTitle, { color: accentColor }]}>
-      {en.pokemon_weaknesses}
-    </AppText>
-    <View style={styles.weaknessRow}>
-      {weaknesses.map((w) => (
-        <View key={w} style={styles.weaknessItem}>
-          <TypeBadge type={w} iconOnly size="md" />
-          <AppText variant="caption" color={Colors.textSecondary} style={styles.weaknessLabel}>
-            {capitalizeType(w)}
-          </AppText>
-        </View>
-      ))}
-    </View>
-  </Animated.View>
-);
+const WeaknessesSection: React.FC<WeaknessesSectionProps> = ({ weaknesses, accentColor }) => {
+  // Build 2-column rows
+  const rows: string[][] = [];
+  for (let i = 0; i < weaknesses.length; i += 2) {
+    rows.push(weaknesses.slice(i, i + 2));
+  }
+
+  return (
+    <Animated.View entering={FadeInUp.delay(650).duration(400)}>
+      <AppText variant="h3" style={[styles.sectionTitle, { color: accentColor }]}>
+        {en.pokemon_weaknesses}
+      </AppText>
+      <View style={styles.grid}>
+        {rows.map((row, rowIdx) => (
+          <View key={rowIdx} style={styles.gridRow}>
+            {row.map((w) => (
+              <View key={w} style={styles.gridItem}>
+                <TypeBadge type={w} size="wide" />
+              </View>
+            ))}
+            {/* Fill empty space if odd number */}
+            {row.length === 1 && <View style={styles.gridItem} />}
+          </View>
+        ))}
+      </View>
+    </Animated.View>
+  );
+};
 
 const styles = StyleSheet.create({
   sectionTitle: {
@@ -37,18 +46,15 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     fontWeight: '700',
   },
-  weaknessRow: {
+  grid: {
+    gap: Spacing.sm,
+  },
+  gridRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.md,
+    gap: Spacing.sm,
   },
-  weaknessItem: {
-    alignItems: 'center',
-    gap: moderateScale(4),
-    minWidth: moderateScale(50),
-  },
-  weaknessLabel: {
-    fontSize: moderateScale(10),
+  gridItem: {
+    flex: 1,
   },
 });
 

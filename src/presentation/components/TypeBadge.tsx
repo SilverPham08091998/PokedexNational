@@ -7,7 +7,7 @@ import AppText from './AppText';
 
 interface TypeBadgeProps {
   type: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'wide';
   /** Show only icon without text */
   iconOnly?: boolean;
 }
@@ -77,6 +77,7 @@ const SIZE_MAP = {
     imageCircleSize: moderateScale(20),
     imageInCircle: moderateScale(12),
     badgeStyle: {
+      alignSelf: 'flex-start' as const,
       paddingLeft: moderateScale(3),
       paddingRight: moderateScale(10),
       paddingVertical: moderateScale(3),
@@ -93,6 +94,7 @@ const SIZE_MAP = {
     imageCircleSize: moderateScale(26),
     imageInCircle: moderateScale(16),
     badgeStyle: {
+      alignSelf: 'flex-start' as const,
       paddingLeft: moderateScale(4),
       paddingRight: moderateScale(12),
       paddingVertical: moderateScale(4),
@@ -109,6 +111,7 @@ const SIZE_MAP = {
     imageCircleSize: moderateScale(34),
     imageInCircle: moderateScale(20),
     badgeStyle: {
+      alignSelf: 'flex-start' as const,
       paddingLeft: moderateScale(5),
       paddingRight: moderateScale(16),
       paddingVertical: moderateScale(5),
@@ -119,6 +122,24 @@ const SIZE_MAP = {
       fontWeight: '700' as const,
     },
   },
+  wide: {
+    iconSize: moderateScale(18),
+    circleSize: moderateScale(36),
+    imageCircleSize: moderateScale(32),
+    imageInCircle: moderateScale(18),
+    badgeStyle: {
+      flex: 1,
+      paddingLeft: moderateScale(6),
+      paddingRight: moderateScale(16),
+      paddingVertical: moderateScale(8),
+      gap: moderateScale(8),
+      borderRadius: moderateScale(24),
+    },
+    textStyle: {
+      fontSize: moderateScale(13),
+      fontWeight: '600' as const,
+    },
+  },
 };
 
 const styles = StyleSheet.create({
@@ -126,14 +147,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: moderateScale(20),
-    alignSelf: 'flex-start',
   },
   iconCircle: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   imageCircle: {
-    backgroundColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: 'rgba(255,255,255,0.9)',
     justifyContent: 'center',
     alignItems: 'center',
   },

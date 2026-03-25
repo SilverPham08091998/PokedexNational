@@ -1,14 +1,14 @@
 import React from 'react';
 import {
-  View,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-  StatusBar,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StatusBar,
+  StyleProp,
+  StyleSheet,
   TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -26,6 +26,8 @@ interface DefaultHeaderProps {
   onBackPress?: () => void;
   /** Right-side element to render (e.g. action button) */
   headerRight?: React.ReactNode;
+  /** Tint color for back arrow and title text */
+  headerTintColor?: string;
 }
 
 // ─── Footer props ──────────────────────────────────────
@@ -45,10 +47,15 @@ interface ScreenContainerProps extends DefaultHeaderProps, DefaultFooterProps {
   /**
    * Show default header (back + title + spacer).
    * If `true`, renders the built-in header using `headerTitle` / `onBackPress` / `headerRight`.
-   * If a ReactNode is provided, renders that custom node instead.
    * Defaults to `false` (no header).
    */
   isHeader?: boolean;
+  /**
+   * Fully custom header renderer. Receives safe-area top inset.
+   * When provided, overrides `isHeader` and the legacy `header` prop.
+   * The returned node is placed ABOVE the scrollable content (never scrolls).
+   */
+  renderHeader?: (topInset: number) => React.ReactNode;
   /**
    * Show default footer (primary button).
    * If `true`, renders the built-in footer using `footerButtonTitle` / `onFooterButtonPress` etc.
@@ -91,9 +98,11 @@ const ScreenContainer: React.FC<ScreenContainerProps> = ({
   // New props
   isHeader = false,
   isFooter = false,
+  renderHeader,
   headerTitle,
   onBackPress,
   headerRight,
+  headerTintColor,
   footerButtonTitle,
   onFooterButtonPress,
   footerButtonDisabled = false,
@@ -115,22 +124,30 @@ const ScreenContainer: React.FC<ScreenContainerProps> = ({
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
 
+  const hasCustomHeader = !!renderHeader;
+
   const containerStyle: ViewStyle = {
     flex: 1,
     backgroundColor,
-    paddingTop: safeTop ? insets.top : 0,
+    paddingTop: safeTop && !hasCustomHeader ? insets.top : 0,
     paddingBottom: safeBottom ? insets.bottom : 0,
   };
 
   // ─── Resolve header ──────────────────────────────────
   const resolveHeader = (): React.ReactNode | null => {
-    // Legacy `header` prop takes precedence if provided
+    // renderHeader takes highest priority — fully custom
+    if (renderHeader) {
+      return renderHeader(safeTop ? insets.top : 0);
+    }
+
+    // Legacy `header` prop
     if (header) return <View style={styles.headerZone}>{header}</View>;
 
     // New `isHeader` prop
     if (!isHeader) return null;
 
     const handleBack = onBackPress ?? (() => navigation.goBack());
+    const tintColor = headerTintColor ?? Colors.textPrimary;
 
     return (
       <View style={styles.headerZone}>
@@ -140,9 +157,9 @@ const ScreenContainer: React.FC<ScreenContainerProps> = ({
             style={styles.backButton}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="arrow-back" size={moderateScale(24)} color={Colors.textPrimary} />
+            <Ionicons name="chevron-back" size={moderateScale(24)} color={tintColor} />
           </TouchableOpacity>
-          <AppText variant="h3" style={styles.defaultHeaderTitle}>
+          <AppText variant="h3" style={styles.defaultHeaderTitle} color={tintColor}>
             {headerTitle ?? ''}
           </AppText>
           <View style={styles.headerRight}>

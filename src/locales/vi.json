@@ -155,5 +155,12 @@
   "pokemon_total": "Tổng",
   "pokemon_abilities": "Khả năng",
   "pokemon_stats": "Chỉ số cơ bản",
-  "pokemon_weaknesses": "Điểm yếu"
+  "pokemon_weaknesses": "Điểm yếu",
+  "pokemon_category": "Danh mục",
+  "pokemon_ability": "Khả năng",
+  "pokemon_gender": "Giới tính",
+  "pokemon_genderless": "Không giới tính",
+  "pokemon_evolutions": "Tiến hóa",
+  "pokemon_level": "Cấp {level}",
+  "pokemon_description_unavailable": "Không có mô tả."
 }

@@ -1,27 +1,36 @@
 // Presentation - Pokémon Detail Screen
-import React, { useEffect, useCallback, useMemo } from 'react';
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { ActivityIndicator, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, TypeColors, TypeColorsLight, formatPokemonName } from '@commons';
-import { moderateScale } from '@utils/responsive';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  Colors,
+  formatPokemonId,
+  formatPokemonName,
+  Spacing,
+  TypeColors,
+  TypeColorsLight,
+  TypeImages,
+} from '@commons';
+import { moderateScale, wp } from '@utils/responsive';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { fetchPokemonDetailRequest, toggleFavorite } from '@redux/pokemon';
-import { AppText, TypeBadge, ScreenContainer } from '@presentation/components';
+import { AppText, ScreenContainer, TypeBadge } from '@presentation/components';
 import {
-  HeroSection,
   AboutSection,
-  AbilitiesSection,
-  StatsSection,
-  WeaknessesSection,
+  EvolutionSection,
+  GenderSection,
   TYPE_WEAKNESSES,
+  WeaknessesSection,
 } from './pokemonDetail';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import en from '@locales/en.json';
+import { FavoritesStackScreenProps, ScreenName } from '@presentation/navigation';
 
 // Accept any stack that passes { pokemonId: number } as params
-type Props = NativeStackScreenProps<Record<string, { pokemonId: number }>, string>;
+type Props = FavoritesStackScreenProps<ScreenName.FavoritesPokemonDetail>;
 
-const PokemonDetailScreen: React.FC<Props> = ({ route }) => {
+const PokemonDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const { pokemonId } = route.params;
   const dispatch = useAppDispatch();
 
@@ -40,6 +49,15 @@ const PokemonDetailScreen: React.FC<Props> = ({ route }) => {
     dispatch(toggleFavorite(pokemonId));
   }, [dispatch, pokemonId]);
 
+  const handleEvolutionPress = useCallback(
+    (id: number) => {
+      if (id !== pokemonId) {
+        navigation.push(route.name, { pokemonId: id });
+      }
+    },
+    [navigation, pokemonId, route.name],
+  );
+
   // Compute weaknesses from types
   const weaknesses = useMemo(() => {
     if (!detail) return [];
@@ -49,12 +67,6 @@ const PokemonDetailScreen: React.FC<Props> = ({ route }) => {
       if (ws) ws.forEach((w) => weakSet.add(w));
     }
     return Array.from(weakSet);
-  }, [detail]);
-
-  // Total base stats
-  const totalStats = useMemo(() => {
-    if (!detail) return 0;
-    return detail.stats.reduce((sum, s) => sum + s.value, 0);
   }, [detail]);
 
   if (isLoading || !detail) {
@@ -70,61 +82,112 @@ const PokemonDetailScreen: React.FC<Props> = ({ route }) => {
   const primaryType = detail.types[0]?.name ?? 'normal';
   const accentColor = TypeColors[primaryType] ?? Colors.primary;
   const accentLight = TypeColorsLight[primaryType] ?? Colors.inputBackground;
+  const description = detail.description || en.pokemon_description_unavailable;
+  const typeImage = TypeImages[primaryType];
 
   return (
     <ScreenContainer
-      isHeader
-      headerTitle={formatPokemonName(detail.name)}
-      headerRight={
-        <TouchableOpacity
-          onPress={handleToggleFavorite}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Ionicons
-            name={isFavorite ? 'heart' : 'heart-outline'}
-            size={moderateScale(24)}
-            color={isFavorite ? Colors.error : Colors.textPrimary}
-          />
-        </TouchableOpacity>
-      }
       backgroundColor={Colors.white}
       statusBarStyle="dark-content"
       scrollable
-    >
-      {/* ─── Hero Section ─────────────────────────────── */}
-      <HeroSection detail={detail} accentColor={accentColor} />
+      contentStyle={styles.scrollContent}
+      renderHeader={(topInset) => (
+        <LinearGradient
+          colors={[accentLight, accentColor]}
+          start={{ x: 0.3, y: 0 }}
+          end={{ x: 0.7, y: 1 }}
+          style={[styles.heroGradient, { paddingTop: topInset }]}
+        >
+          {/* Type image watermark */}
+          {typeImage && (
+            <Image source={typeImage} style={styles.typeWatermark} resizeMode="contain" />
+          )}
 
-      {/* ─── Info Section ─────────────────────────────── */}
-      <View style={styles.infoSection}>
-        {/* Name + Types */}
-        <Animated.View entering={FadeInUp.delay(250).duration(400)}>
-          <AppText variant="h1" style={styles.pokemonName}>
-            {formatPokemonName(detail.name)}
-          </AppText>
-          <View style={styles.typesRow}>
-            {detail.types.map((t) => (
-              <TypeBadge key={t.name} type={t.name} size="md" />
-            ))}
+          {/* Header bar */}
+          <View style={styles.headerBar}>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              style={styles.headerButton}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="chevron-back" size={moderateScale(24)} color={Colors.white} />
+            </TouchableOpacity>
+            <AppText variant="h3" color={Colors.white} style={styles.headerTitle}>
+              {formatPokemonName(detail.name)}
+            </AppText>
+            <TouchableOpacity
+              onPress={handleToggleFavorite}
+              style={styles.headerButton}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons
+                name={isFavorite ? 'heart' : 'heart-outline'}
+                size={moderateScale(24)}
+                color={Colors.white}
+              />
+            </TouchableOpacity>
           </View>
-        </Animated.View>
 
-        <AboutSection
-          height={detail.height}
-          weight={detail.weight}
-          totalStats={totalStats}
-          accentColor={accentColor}
-        />
+          {/* Pokemon image */}
+          <Animated.View
+            entering={FadeInUp.delay(150).duration(500).springify().damping(12)}
+            style={styles.heroImageWrap}
+          >
+            <Image
+              source={{ uri: detail.imageUrl }}
+              style={styles.heroImage}
+              resizeMode="contain"
+            />
+          </Animated.View>
+        </LinearGradient>
+      )}
+    >
+      {/* Name + ID */}
+      <Animated.View entering={FadeInUp.delay(200).duration(400)} style={styles.nameBlock}>
+        <AppText variant="h1" style={styles.pokemonName}>
+          {formatPokemonName(detail.name)}
+        </AppText>
+        <AppText variant="caption" color={Colors.textSecondary}>
+          {formatPokemonId(detail.id)}
+        </AppText>
+      </Animated.View>
 
-        <AbilitiesSection
-          abilities={detail.abilities}
-          accentColor={accentColor}
-          accentLight={accentLight}
-        />
+      {/* Type badges */}
+      <Animated.View entering={FadeInUp.delay(250).duration(400)} style={styles.typesRow}>
+        {detail.types.map((t) => (
+          <TypeBadge key={t.name} type={t.name} size="md" />
+        ))}
+      </Animated.View>
 
-        <StatsSection stats={detail.stats} totalStats={totalStats} accentColor={accentColor} />
+      {/* Description */}
+      <Animated.View entering={FadeInUp.delay(300).duration(400)}>
+        <AppText variant="bodySmall" color={Colors.textSecondary} style={styles.description}>
+          {description}
+        </AppText>
+      </Animated.View>
 
-        <WeaknessesSection weaknesses={weaknesses} accentColor={accentColor} />
-      </View>
+      {/* Weight / Height / Category / Ability */}
+      <AboutSection
+        height={detail.height}
+        weight={detail.weight}
+        category={detail.category}
+        ability={detail.abilities[0] ?? ''}
+        accentColor={accentColor}
+      />
+
+      {/* Gender */}
+      <GenderSection genderRate={detail.genderRate} accentColor={accentColor} />
+
+      {/* Weaknesses */}
+      <WeaknessesSection weaknesses={weaknesses} accentColor={accentColor} />
+
+      {/* Evolutions */}
+      <EvolutionSection
+        evolutions={detail.evolutionChain}
+        accentColor={accentColor}
+        accentLight={accentLight}
+        onPokemonPress={handleEvolutionPress}
+      />
     </ScreenContainer>
   );
 };
@@ -135,19 +198,65 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  infoSection: {
+  // ─── Hero gradient ────────────────────────────
+  heroGradient: {
+    alignItems: 'center',
+    borderBottomLeftRadius: moderateScale(32),
+    borderBottomRightRadius: moderateScale(32),
+    overflow: 'hidden',
+  },
+  typeWatermark: {
+    position: 'absolute',
+    width: wp(180),
+    height: wp(180),
+    opacity: 0.4,
+    right: wp(10),
+    top: wp(10),
+  },
+  headerBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    width: '100%',
+  },
+  headerButton: {
+    padding: Spacing.xs,
+  },
+  headerTitle: {
+    flex: 1,
+    textAlign: 'center',
+  },
+  heroImageWrap: {
+    paddingBottom: Spacing.md,
+  },
+  heroImage: {
+    width: wp(180),
+    height: wp(180),
+  },
+  // ─── Scrollable content ───────────────────────
+  scrollContent: {
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.lg,
     paddingBottom: Spacing.xxl * 2,
   },
+  nameBlock: {
+    alignItems: 'flex-start',
+    marginBottom: Spacing.xs,
+  },
   pokemonName: {
     fontSize: moderateScale(28),
-    fontWeight: '700',
+    fontWeight: '800',
   },
   typesRow: {
     flexDirection: 'row',
+    justifyContent: 'flex-start',
     gap: Spacing.sm,
-    marginTop: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  description: {
+    lineHeight: moderateScale(20),
+    textAlign: 'left',
   },
 });
 

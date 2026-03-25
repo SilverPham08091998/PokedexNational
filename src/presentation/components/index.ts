@@ -10,6 +10,7 @@ export { GlobalLoading, GlobalConfirm, GlobalError } from './overlays';
 export type { LoadingOptions, ConfirmOptions, ErrorOptions } from './overlays';
 export { default as OTPInput } from './OTPInput';
 export { default as PokemonCard } from './PokemonCard';
+export { default as PokemonImageArea } from './PokemonImageArea';
 export { default as ScreenContainer } from './ScreenContainer';
 export { default as SettingRow } from './SettingRow';
 export { default as SortOverlay } from './SortOverlay';

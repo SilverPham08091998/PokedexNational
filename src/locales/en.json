@@ -155,5 +155,12 @@
   "pokemon_total": "Total",
   "pokemon_abilities": "Abilities",
   "pokemon_stats": "Base Stats",
-  "pokemon_weaknesses": "Weaknesses"
+  "pokemon_weaknesses": "Weaknesses",
+  "pokemon_category": "Category",
+  "pokemon_ability": "Ability",
+  "pokemon_gender": "Gender",
+  "pokemon_genderless": "Genderless",
+  "pokemon_evolutions": "Evolutions",
+  "pokemon_level": "Level {level}",
+  "pokemon_description_unavailable": "No description available."
 }

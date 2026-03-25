@@ -1,6 +1,12 @@
 // Infrastructure - PokeAPI Repository Implementation
 import { PokemonRepository } from '@domain/repositories/PokemonRepository';
-import { Pokemon, PokemonListItem, PokemonType, PokemonStat } from '@domain/entities/Pokemon';
+import {
+  EvolutionStage,
+  Pokemon,
+  PokemonListItem,
+  PokemonStat,
+  PokemonType,
+} from '@domain/entities/Pokemon';
 import { AppConfig } from '@config/appConfig';
 
 const BASE_URL = AppConfig.API_BASE_URL;
@@ -33,27 +39,46 @@ interface PokeAPIPokemonDetail {
   abilities: PokeAPIAbility[];
 }
 
+interface PokeAPIFlavorText {
+  flavor_text: string;
+  language: { name: string };
+}
+
+interface PokeAPIGenus {
+  genus: string;
+  language: { name: string };
+}
+
+interface PokeAPISpecies {
+  gender_rate: number;
+  flavor_text_entries: PokeAPIFlavorText[];
+  genera: PokeAPIGenus[];
+  evolution_chain: { url: string };
+}
+
+interface PokeAPIEvolutionDetail {
+  min_level: number | null;
+}
+
+interface PokeAPIChainLink {
+  species: { name: string; url: string };
+  evolution_details: PokeAPIEvolutionDetail[];
+  evolves_to: PokeAPIChainLink[];
+}
+
+interface PokeAPIEvolutionChain {
+  chain: PokeAPIChainLink;
+}
+
 export class PokeAPIRepository implements PokemonRepository {
   // Simple in-memory cache
   private cache = new Map<string, unknown>();
-
-  private async fetchJson<T>(url: string): Promise<T> {
-    const cached = this.cache.get(url);
-    if (cached) return cached as T;
-
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`PokeAPI error: ${response.status}`);
-    const data = await response.json();
-    this.cache.set(url, data);
-    return data as T;
-  }
 
   async getPokemonByRange(startId: number, endId: number): Promise<PokemonListItem[]> {
     const cacheKey = `range_${startId}_${endId}`;
     const cached = this.cache.get(cacheKey);
     if (cached) return cached as PokemonListItem[];
 
-    // Fetch all Pokémon in range concurrently (batched)
     const ids = Array.from({ length: endId - startId + 1 }, (_, i) => startId + i);
     const BATCH_SIZE = 20;
     const results: PokemonListItem[] = [];
@@ -78,8 +103,31 @@ export class PokeAPIRepository implements PokemonRepository {
   }
 
   async getPokemonDetail(id: number): Promise<Pokemon> {
-    const data = await this.fetchJson<PokeAPIPokemonDetail>(`${BASE_URL}/pokemon/${id}`);
-    return this.mapToDetail(data);
+    // Fetch pokemon data and species data in parallel
+    const [pokemonData, speciesData] = await Promise.all([
+      this.fetchJson<PokeAPIPokemonDetail>(`${BASE_URL}/pokemon/${id}`),
+      this.fetchJson<PokeAPISpecies>(`${BASE_URL}/pokemon-species/${id}`).catch(() => null),
+    ]);
+
+    // Extract species info
+    const description = this.extractDescription(speciesData);
+    const category = this.extractCategory(speciesData);
+    const genderRate = speciesData?.gender_rate ?? -1;
+
+    // Fetch evolution chain
+    let evolutionChain: EvolutionStage[] = [];
+    if (speciesData?.evolution_chain?.url) {
+      try {
+        const evoData = await this.fetchJson<PokeAPIEvolutionChain>(
+          speciesData.evolution_chain.url,
+        );
+        evolutionChain = await this.parseEvolutionChain(evoData.chain);
+      } catch {
+        // Evolution chain fetch failed — ignore
+      }
+    }
+
+    return this.mapToDetail(pokemonData, description, category, genderRate, evolutionChain);
   }
 
   searchPokemon(query: string, pokemonList: PokemonListItem[]): PokemonListItem[] {
@@ -92,6 +140,70 @@ export class PokeAPIRepository implements PokemonRepository {
         p.id.toString() === lowerQuery ||
         p.types.some((t) => t.name.toLowerCase().includes(lowerQuery)),
     );
+  }
+
+  private async fetchJson<T>(url: string): Promise<T> {
+    const cached = this.cache.get(url);
+    if (cached) return cached as T;
+
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`PokeAPI error: ${response.status}`);
+    const data = await response.json();
+    this.cache.set(url, data);
+    return data as T;
+  }
+
+  // ─── Species helpers ────────────────────────────────────
+  private extractDescription(species: PokeAPISpecies | null): string {
+    if (!species) return '';
+    const entry = species.flavor_text_entries.find((e) => e.language.name === 'en');
+    if (!entry) return '';
+    // Clean up line breaks and form feeds
+    return entry.flavor_text
+      .replace(/[\n\f\r]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  private extractCategory(species: PokeAPISpecies | null): string {
+    if (!species) return '';
+    const entry = species.genera.find((g) => g.language.name === 'en');
+    return entry?.genus?.replace(' Pokémon', '') ?? '';
+  }
+
+  // ─── Evolution chain parser ─────────────────────────────
+  private async parseEvolutionChain(chain: PokeAPIChainLink): Promise<EvolutionStage[]> {
+    const stages: EvolutionStage[] = [];
+    let current: PokeAPIChainLink | null = chain;
+
+    while (current) {
+      const speciesName = current.species.name;
+      const minLevel =
+        current.evolution_details.length > 0 ? current.evolution_details[0].min_level : null;
+
+      try {
+        // Fetch pokemon data for this stage to get id and types
+        const pokemonData = await this.fetchJson<PokeAPIPokemonDetail>(
+          `${BASE_URL}/pokemon/${speciesName}`,
+        );
+        stages.push({
+          id: pokemonData.id,
+          name: pokemonData.name,
+          imageUrl: getSpriteUrl(pokemonData.id),
+          types: pokemonData.types.map(
+            (t): PokemonType => ({ name: t.type.name, url: t.type.url }),
+          ),
+          minLevel,
+        });
+      } catch {
+        // Skip this stage if fetch fails
+      }
+
+      // Move to next evolution (take first branch)
+      current = current.evolves_to.length > 0 ? current.evolves_to[0] : null;
+    }
+
+    return stages;
   }
 
   // ─── Mappers ──────────────────────────────────────────
@@ -109,7 +221,13 @@ export class PokeAPIRepository implements PokemonRepository {
     };
   }
 
-  private mapToDetail(data: PokeAPIPokemonDetail): Pokemon {
+  private mapToDetail(
+    data: PokeAPIPokemonDetail,
+    description: string,
+    category: string,
+    genderRate: number,
+    evolutionChain: EvolutionStage[],
+  ): Pokemon {
     return {
       id: data.id,
       name: data.name,
@@ -129,6 +247,10 @@ export class PokeAPIRepository implements PokemonRepository {
       height: data.height,
       weight: data.weight,
       abilities: data.abilities.map((a) => a.ability.name),
+      description,
+      category,
+      genderRate,
+      evolutionChain,
     };
   }
 }
