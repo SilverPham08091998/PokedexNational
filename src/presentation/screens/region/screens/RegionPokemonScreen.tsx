@@ -1,72 +1,62 @@
-// Presentation - Home Screen (All Pokémon grid with search, type filter & sort)
+// Presentation - Region Pokémon Screen (Grid list with type filter + sort)
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Colors } from '@commons';
 import { REGIONS } from '@domain/entities/Region';
-import { PokemonListItem } from '@domain/entities/Pokemon';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import {
   clearFilters,
   fetchPokemonRequest,
-  loadFavorites,
   setSortOrder,
   setTypeFilter,
   toggleFavorite,
 } from '@redux/pokemon';
-import { searchPokemonUseCase } from '@di/container';
 import type { SortOrder } from '@redux/pokemon/types';
-import { ScreenContainer, SortOverlay, TypeFilterOverlay } from '@presentation/components';
-import { HomeStackScreenProps } from '@presentation/navigation/types';
+import {
+  PokemonGridList,
+  ScreenContainer,
+  SortOverlay,
+  TypeFilterOverlay,
+} from '@presentation/components';
+import { RegionStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
-import HomeHeader from './HomeHeader';
-import PokemonGridList from './PokemonGridList';
+import FilterBar from '../components/FilterBar';
 
-type Props = HomeStackScreenProps<ScreenName.HomeMain>;
+type Props = RegionStackScreenProps<ScreenName.RegionPokemon>;
 
-const HomeScreen: React.FC<Props> = ({ navigation }) => {
+const RegionPokemonScreen: React.FC<Props> = ({ navigation, route }) => {
+  const { regionId, regionName } = route.params;
   const dispatch = useAppDispatch();
 
   const { pokemonByRegion, favoriteIds, typeFilter, sortOrder, isLoadingList } = useAppSelector(
     (state) => state.pokemon,
   );
 
-  const [query, setQuery] = useState('');
   const [showTypeFilter, setShowTypeFilter] = useState(false);
   const [showSortOverlay, setShowSortOverlay] = useState(false);
 
-  // Load favorites on mount
-  useEffect(() => {
-    dispatch(loadFavorites());
-  }, [dispatch]);
+  // Find region data
+  const region = useMemo(() => REGIONS.find((r) => r.id === regionId), [regionId]);
 
-  // Progressively load all regions
+  // Fetch Pokémon on mount if not cached
   useEffect(() => {
-    for (const region of REGIONS) {
-      if (!pokemonByRegion[region.id]) {
-        dispatch(fetchPokemonRequest(region.startId, region.endId));
-        break; // Load one region at a time
-      }
+    if (region && !pokemonByRegion[regionId]) {
+      dispatch(fetchPokemonRequest(region.startId, region.endId));
     }
-  }, [pokemonByRegion, dispatch]);
+  }, [region, regionId, pokemonByRegion, dispatch]);
 
-  // Clear filters on unmount
+  // Clear filters when leaving
   useEffect(() => {
     return () => {
       dispatch(clearFilters());
     };
   }, [dispatch]);
 
-  // Aggregate all loaded Pokémon
-  const allPokemon = useMemo(() => {
-    const result: PokemonListItem[] = [];
-    for (const list of Object.values(pokemonByRegion)) {
-      result.push(...list);
-    }
-    return result.sort((a, b) => a.id - b.id);
-  }, [pokemonByRegion]);
+  const regionPokemon = pokemonByRegion[regionId];
 
-  // Apply search → type filter → sort
+  // Apply filters + sort
   const filteredList = useMemo(() => {
-    let list = query.trim() ? searchPokemonUseCase.execute(query, allPokemon) : [...allPokemon];
+    const raw = regionPokemon ?? [];
+    let list = [...raw];
 
     if (typeFilter) {
       list = list.filter((p) => p.types.some((t) => t.name === typeFilter));
@@ -88,12 +78,12 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     return list;
-  }, [allPokemon, query, typeFilter, sortOrder]);
+  }, [regionPokemon, typeFilter, sortOrder]);
 
   // Handlers
   const handlePokemonPress = useCallback(
     (id: number) =>
-      navigation.navigate(ScreenName.HomePokemonDetail, {
+      navigation.navigate(ScreenName.RegionPokemonDetail, {
         screen: ScreenName.PokemonDetailMain,
         params: { pokemonId: id },
       }),
@@ -121,26 +111,26 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
     [dispatch],
   );
 
-  const loadedCount = allPokemon.length;
-
   return (
-    <ScreenContainer backgroundColor={Colors.background} statusBarStyle="dark-content">
-      <HomeHeader
-        loadedCount={loadedCount}
-        query={query}
-        onQueryChange={setQuery}
-        typeFilter={typeFilter}
-        onFilterPress={() => setShowTypeFilter(true)}
-        onSortPress={() => setShowSortOverlay(true)}
-      />
-
+    <ScreenContainer
+      isHeader
+      headerTitle={regionName}
+      headerRight={
+        <FilterBar
+          typeFilter={typeFilter}
+          onFilterPress={() => setShowTypeFilter(true)}
+          onSortPress={() => setShowSortOverlay(true)}
+        />
+      }
+      backgroundColor={Colors.background}
+      statusBarStyle="dark-content"
+    >
       <PokemonGridList
         data={filteredList}
         favoriteIds={favoriteIds}
         onPokemonPress={handlePokemonPress}
         onToggleFavorite={handleToggleFavorite}
-        isInitialLoading={isLoadingList && loadedCount === 0}
-        isLoadingMore={isLoadingList && loadedCount > 0}
+        isInitialLoading={isLoadingList}
       />
 
       <TypeFilterOverlay
@@ -159,4 +149,4 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
   );
 };
 
-export default HomeScreen;
+export default RegionPokemonScreen;

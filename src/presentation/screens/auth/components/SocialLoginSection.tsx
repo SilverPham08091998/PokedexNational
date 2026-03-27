@@ -11,7 +11,6 @@ interface SocialLoginSectionProps {
   onAppleSignIn: () => void;
   onGoogleSignIn: () => void;
   onEmailSignIn: () => void;
-  /** Show biometric login option */
   showBiometric?: boolean;
   biometryIcon?: string;
   biometryLabel?: string;

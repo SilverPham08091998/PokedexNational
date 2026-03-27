@@ -1,3 +1,4 @@
-export { default as SplashScreen } from './SplashScreen';
-export { default as OnboardingScreen } from './OnboardingScreen';
-export { default as WelcomeScreen } from './WelcomeScreen';
+// Onboarding — Feature Barrel Export (screens only)
+export { default as SplashScreen } from './screens/SplashScreen';
+export { default as OnboardingScreen } from './screens/OnboardingScreen';
+export { default as WelcomeScreen } from './screens/WelcomeScreen';

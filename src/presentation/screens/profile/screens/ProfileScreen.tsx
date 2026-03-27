@@ -11,8 +11,8 @@ import { ScreenName } from '@presentation/navigation/screenName';
 import { useBiometricAuth } from '@presentation/hooks';
 import { isWelcomeCompleted, setWelcomeCompleted } from '@infrastructure/storage';
 import en from '@locales/en.json';
-import ProfileHeader from './ProfileHeader';
-import ProfileSettings from './ProfileSettings';
+import ProfileHeader from '../components/ProfileHeader';
+import ProfileSettings from '../components/ProfileSettings';
 
 type Props = ProfileStackScreenProps<ScreenName.ProfileMain>;
 

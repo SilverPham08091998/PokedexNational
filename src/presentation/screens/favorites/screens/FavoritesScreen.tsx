@@ -12,7 +12,7 @@ import { AppText, ScreenContainer } from '@presentation/components';
 import { FavoritesStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import en from '@locales/en.json';
-import FavoritePokemonItem from './FavoritePokemonItem';
+import FavoritePokemonItem from '../components/FavoritePokemonItem';
 
 type Props = FavoritesStackScreenProps<ScreenName.FavoritesMain>;
 

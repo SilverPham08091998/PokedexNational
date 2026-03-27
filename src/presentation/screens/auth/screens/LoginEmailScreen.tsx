@@ -1,15 +1,15 @@
 // Presentation - Login Email Screen (Email + Password Form)
-import React, { useState, useMemo, useCallback, useRef } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
-import { signInRequest, clearAuthError } from '@redux/auth/actions';
+import { clearAuthError, signInRequest } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
 import {
   AppText,
-  ScreenContainer,
-  GlobalLoading,
   GlobalConfirm,
   GlobalError,
+  GlobalLoading,
+  ScreenContainer,
 } from '@presentation/components';
 import { AuthScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
@@ -17,7 +17,7 @@ import { isValidEmail, isValidPassword } from '@utils/validation';
 import { useBiometricAuth } from '@presentation/hooks';
 import { setLastEmail } from '@infrastructure/storage';
 import en from '@locales/en.json';
-import LoginForm from './LoginForm';
+import LoginForm from '../components/LoginForm';
 
 type LoginEmailScreenProps = AuthScreenProps<ScreenName.LoginEmail>;
 

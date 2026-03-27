@@ -171,7 +171,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     position: 'relative',
   },
-  // ─── Delete action ──────────────────────────────────
   deleteContainer: {
     position: 'absolute',
     right: 0,
@@ -189,7 +188,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  // ─── Card ───────────────────────────────────────────
   card: {
     flexDirection: 'row',
     alignItems: 'stretch',
@@ -197,7 +195,6 @@ const styles = StyleSheet.create({
     height: CARD_HEIGHT,
     overflow: 'hidden',
   },
-  // ─── Info (left side) ──────────────────────────────
   info: {
     flex: 1,
     justifyContent: 'center',

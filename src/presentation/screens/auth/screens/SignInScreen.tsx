@@ -13,7 +13,7 @@ import { useBiometricAuth } from '@presentation/hooks';
 import NavigationService from '@presentation/navigation/NavigationService';
 import { userImages } from '@assets/images';
 import en from '@locales/en.json';
-import SocialLoginSection from './SocialLoginSection';
+import SocialLoginSection from '../components/SocialLoginSection';
 
 type SignInScreenProps = AuthScreenProps<ScreenName.SignIn>;
 

@@ -1,11 +1,11 @@
 // Home — Pokémon Grid List (shared between Home + Region)
 import React from 'react';
-import { View, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing } from '@commons';
 import { moderateScale } from '@utils/responsive';
 import { PokemonListItem } from '@domain/entities/Pokemon';
-import { AppText, PokemonCard } from '@presentation/components';
+import { AppText, PokemonCard } from '@presentation/components/index';
 import en from '@locales/en.json';
 
 interface PokemonGridListProps {
@@ -13,11 +13,8 @@ interface PokemonGridListProps {
   favoriteIds: number[];
   onPokemonPress: (id: number) => void;
   onToggleFavorite: (id: number) => void;
-  /** Show full-screen loading spinner */
   isInitialLoading?: boolean;
-  /** Show footer loading indicator */
   isLoadingMore?: boolean;
-  /** Custom ListHeaderComponent */
   ListHeaderComponent?: React.ReactElement;
 }
 

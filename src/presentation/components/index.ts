@@ -16,3 +16,4 @@ export { default as SettingRow } from './SettingRow';
 export { default as SortOverlay } from './SortOverlay';
 export { default as TypeBadge } from './TypeBadge';
 export { default as TypeFilterOverlay } from './TypeFilterOverlay';
+export { default as PokemonGridList } from './PokemonGridList';
