@@ -1,17 +1,20 @@
 // Redux - Pokemon Saga (uses Application Use Cases)
-import { call, put, takeLatest, select } from 'redux-saga/effects';
+import { call, put, select, takeLatest } from 'redux-saga/effects';
 import { REGIONS } from '@domain/entities/Region';
-import { PokemonListItem, Pokemon } from '@domain/entities/Pokemon';
-import { getPokemonListUseCase, getPokemonDetailUseCase } from '@di/container';
+import { Pokemon, PokemonListItem } from '@domain/entities/Pokemon';
+import { getPokemonDetailUseCase, getPokemonListUseCase } from '@di/container';
 import { PokemonActionTypes } from './types';
 import {
-  fetchPokemonSuccess,
-  fetchPokemonFailure,
-  fetchPokemonDetailSuccess,
+  addToTeam,
   fetchPokemonDetailFailure,
-  setFavorites,
-  toggleFavorite,
+  fetchPokemonDetailSuccess,
+  fetchPokemonFailure,
   fetchPokemonRequest,
+  fetchPokemonSuccess,
+  removeFromTeam,
+  setFavorites,
+  setTeam,
+  toggleFavorite,
 } from './actions';
 import { RootState } from '../rootReducer';
 
@@ -20,6 +23,7 @@ import { MMKV } from 'react-native-mmkv';
 
 const storage = new MMKV({ id: 'pokemon-favorites' });
 const FAVORITES_KEY = 'favorite_ids';
+const TEAM_KEY = 'team_ids';
 
 function loadFavoritesFromStorage(): number[] {
   const raw = storage.getString(FAVORITES_KEY);
@@ -33,6 +37,20 @@ function loadFavoritesFromStorage(): number[] {
 
 function saveFavoritesToStorage(ids: number[]) {
   storage.set(FAVORITES_KEY, JSON.stringify(ids));
+}
+
+function loadTeamFromStorage(): number[] {
+  const raw = storage.getString(TEAM_KEY);
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw) as number[];
+  } catch {
+    return [];
+  }
+}
+
+function saveTeamToStorage(ids: number[]) {
+  storage.set(TEAM_KEY, JSON.stringify(ids));
 }
 
 // ─── Sagas ──────────────────────────────────────────────
@@ -84,10 +102,25 @@ function* toggleFavoriteSaga(_action: ReturnType<typeof toggleFavorite>) {
   saveFavoritesToStorage(favoriteIds);
 }
 
+function* loadTeamSaga() {
+  const ids = loadTeamFromStorage();
+  yield put(setTeam(ids));
+}
+
+function* persistTeamSaga(
+  _action: ReturnType<typeof addToTeam> | ReturnType<typeof removeFromTeam>,
+) {
+  const teamIds: number[] = yield select((state: RootState) => state.pokemon.teamIds);
+  saveTeamToStorage(teamIds);
+}
+
 // ─── Watcher ────────────────────────────────────────────
 export function* pokemonSaga() {
   yield takeLatest(PokemonActionTypes.FETCH_POKEMON_REQUEST, fetchPokemonSaga);
   yield takeLatest(PokemonActionTypes.FETCH_POKEMON_DETAIL_REQUEST, fetchPokemonDetailSaga);
   yield takeLatest(PokemonActionTypes.LOAD_FAVORITES, loadFavoritesSaga);
   yield takeLatest(PokemonActionTypes.TOGGLE_FAVORITE, toggleFavoriteSaga);
+  yield takeLatest(PokemonActionTypes.LOAD_TEAM, loadTeamSaga);
+  yield takeLatest(PokemonActionTypes.ADD_TO_TEAM, persistTeamSaga);
+  yield takeLatest(PokemonActionTypes.REMOVE_FROM_TEAM, persistTeamSaga);
 }

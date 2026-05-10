@@ -1,4 +1,4 @@
-export { pokemonReducer } from './reducer';
+export { pokemonReducer, TEAM_MAX_SIZE } from './reducer';
 export type { PokemonState } from './reducer';
 export { pokemonSaga } from './saga';
 export {
@@ -12,6 +12,9 @@ export {
   setSearchQuery,
   setSelectedRegion,
   clearPokemonError,
+  addToTeam,
+  removeFromTeam,
+  loadTeam,
 } from './actions';
 export { PokemonActionTypes } from './types';
 export type { SortOrder } from './types';

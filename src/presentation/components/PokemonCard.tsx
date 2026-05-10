@@ -21,6 +21,7 @@ interface PokemonCardProps {
   isFavorite: boolean;
   onPress: (id: number) => void;
   onToggleFavorite: (id: number) => void;
+  onLongPress?: (pokemon: PokemonListItem) => void;
   /** Index in list for staggered entrance animation */
   index?: number;
 }
@@ -32,6 +33,7 @@ const PokemonCard: React.FC<PokemonCardProps> = ({
   isFavorite,
   onPress,
   onToggleFavorite,
+  onLongPress,
   index = 0,
 }) => {
   const primaryType = pokemon.types[0]?.name ?? 'normal';
@@ -63,6 +65,10 @@ const PokemonCard: React.FC<PokemonCardProps> = ({
     onToggleFavorite(pokemon.id);
   }, [heartScale, onToggleFavorite, pokemon.id]);
 
+  const handleLongPress = useCallback(() => {
+    onLongPress?.(pokemon);
+  }, [onLongPress, pokemon]);
+
   // Stagger delay: cap at 200ms per card, max 10 items
   const delay = Math.min(index, 10) * 50;
 
@@ -71,6 +77,8 @@ const PokemonCard: React.FC<PokemonCardProps> = ({
       entering={FadeInDown.delay(delay).duration(400).springify().damping(14)}
       style={[styles.card, { backgroundColor: bgColor }, cardAnimStyle]}
       onPress={() => onPress(pokemon.id)}
+      onLongPress={onLongPress ? handleLongPress : undefined}
+      delayLongPress={400}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
     >

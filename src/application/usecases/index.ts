@@ -5,3 +5,7 @@ export { SignOutUseCase } from './SignOutUseCase';
 export { GetPokemonListUseCase } from './GetPokemonListUseCase';
 export { GetPokemonDetailUseCase } from './GetPokemonDetailUseCase';
 export { SearchPokemonUseCase } from './SearchPokemonUseCase';
+export { GetAllItemsUseCase } from './GetAllItemsUseCase';
+export { GetAllMachinesUseCase } from './GetAllMachinesUseCase';
+export { GetAllVersionsUseCase } from './GetAllVersionsUseCase';
+export { GetAllVersionGroupsUseCase } from './GetAllVersionGroupsUseCase';

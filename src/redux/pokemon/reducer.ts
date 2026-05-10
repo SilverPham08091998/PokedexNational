@@ -3,6 +3,8 @@ import { Pokemon, PokemonListItem } from '@domain/entities/Pokemon';
 import { PokemonActionTypes, SortOrder } from './types';
 import { PokemonAction } from './actions';
 
+export const TEAM_MAX_SIZE = 6;
+
 export interface PokemonState {
   /** Pokémon lists keyed by region ID */
   pokemonByRegion: Record<number, PokemonListItem[]>;
@@ -12,6 +14,8 @@ export interface PokemonState {
   pokemonDetails: Record<number, Pokemon>;
   /** Favorite Pokémon IDs */
   favoriteIds: number[];
+  /** Team Pokémon IDs (max 6) */
+  teamIds: number[];
   /** Active type filter (null = no filter) */
   typeFilter: string | null;
   /** Sort order */
@@ -30,6 +34,7 @@ const initialState: PokemonState = {
   selectedRegionId: 1,
   pokemonDetails: {},
   favoriteIds: [],
+  teamIds: [],
   typeFilter: null,
   sortOrder: 'number_asc',
   searchQuery: '',
@@ -91,6 +96,24 @@ export const pokemonReducer = (
 
     case PokemonActionTypes.SET_FAVORITES:
       return { ...state, favoriteIds: action.payload };
+
+    // ─── Team ────────────────────────────────────────────
+    case PokemonActionTypes.ADD_TO_TEAM: {
+      const id = action.payload;
+      if (state.teamIds.includes(id) || state.teamIds.length >= TEAM_MAX_SIZE) {
+        return state;
+      }
+      return { ...state, teamIds: [...state.teamIds, id] };
+    }
+
+    case PokemonActionTypes.REMOVE_FROM_TEAM:
+      return {
+        ...state,
+        teamIds: state.teamIds.filter((id) => id !== action.payload),
+      };
+
+    case PokemonActionTypes.SET_TEAM:
+      return { ...state, teamIds: action.payload };
 
     // ─── Filters ─────────────────────────────────────────
     case PokemonActionTypes.SET_TYPE_FILTER:

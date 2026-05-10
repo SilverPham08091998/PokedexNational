@@ -4,6 +4,7 @@ import {
   EvolutionStage,
   Pokemon,
   PokemonListItem,
+  PokemonMove,
   PokemonStat,
   PokemonType,
 } from '@domain/entities/Pokemon';
@@ -29,6 +30,17 @@ interface PokeAPIAbility {
   ability: { name: string };
 }
 
+interface PokeAPIMoveVersionGroupDetail {
+  level_learned_at: number;
+  move_learn_method: { name: string };
+  version_group: { name: string };
+}
+
+interface PokeAPIMoveEntry {
+  move: { name: string; url: string };
+  version_group_details: PokeAPIMoveVersionGroupDetail[];
+}
+
 interface PokeAPIPokemonDetail {
   id: number;
   name: string;
@@ -37,6 +49,7 @@ interface PokeAPIPokemonDetail {
   types: PokeAPIPokemonType[];
   stats: PokeAPIStat[];
   abilities: PokeAPIAbility[];
+  moves: PokeAPIMoveEntry[];
 }
 
 interface PokeAPIFlavorText {
@@ -228,6 +241,19 @@ export class PokeAPIRepository implements PokemonRepository {
     genderRate: number,
     evolutionChain: EvolutionStage[],
   ): Pokemon {
+    // Parse moves — flatten version_group_details into individual PokemonMove entries
+    const moves: PokemonMove[] = [];
+    for (const moveEntry of data.moves) {
+      for (const vgd of moveEntry.version_group_details) {
+        moves.push({
+          name: moveEntry.move.name,
+          learnMethod: vgd.move_learn_method.name,
+          levelLearnedAt: vgd.level_learned_at,
+          versionGroup: vgd.version_group.name,
+          machineName: null, // Will be enriched by UI from gameData.machines
+        });
+      }
+    }
     return {
       id: data.id,
       name: data.name,
@@ -251,6 +277,7 @@ export class PokeAPIRepository implements PokemonRepository {
       category,
       genderRate,
       evolutionChain,
+      moves: moves,
     };
   }
 }

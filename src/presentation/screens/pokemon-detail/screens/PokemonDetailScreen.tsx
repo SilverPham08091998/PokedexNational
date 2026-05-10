@@ -23,6 +23,7 @@ import {
   AboutSection,
   EvolutionSection,
   GenderSection,
+  MovesSection,
   TYPE_WEAKNESSES,
   WeaknessesSection,
 } from '@presentation/screens/pokemon-detail/components';
@@ -39,6 +40,8 @@ const PokemonDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const isLoading = useAppSelector((state) => state.pokemon.isLoadingDetail);
   const favoriteIds = useAppSelector((state) => state.pokemon.favoriteIds);
   const isFavorite = favoriteIds.includes(pokemonId);
+  const machines = useAppSelector((state) => state.gameData.machines);
+  const versionGroups = useAppSelector((state) => state.gameData.versionGroups);
 
   useEffect(() => {
     if (!detail) {
@@ -69,6 +72,14 @@ const PokemonDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     }
     return Array.from(weakSet);
   }, [detail]);
+
+  // Get latest version group for move filtering
+  const latestVersionGroup = useMemo(() => {
+    if (versionGroups.length === 0) return undefined;
+    // Sort by id descending, pick the last one
+    const sorted = [...versionGroups].sort((a, b) => b.id - a.id);
+    return sorted[0]?.name;
+  }, [versionGroups]);
 
   if (isLoading || !detail) {
     return (
@@ -188,6 +199,14 @@ const PokemonDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         accentColor={accentColor}
         accentLight={accentLight}
         onPokemonPress={handleEvolutionPress}
+      />
+
+      {/* TM/HM & Moves */}
+      <MovesSection
+        moves={detail.moves}
+        machines={machines}
+        accentColor={accentColor}
+        latestVersionGroup={latestVersionGroup}
       />
     </ScreenContainer>
   );

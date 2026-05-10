@@ -162,5 +162,17 @@
   "pokemon_genderless": "Không giới tính",
   "pokemon_evolutions": "Tiến hóa",
   "pokemon_level": "Cấp {level}",
-  "pokemon_description_unavailable": "Không có mô tả."
+  "pokemon_description_unavailable": "Không có mô tả.",
+  "pokemon_moves": "Chiêu thức",
+  "pokemon_tm_hm": "TM & HM",
+  "pokemon_level_up_moves": "Lên cấp",
+  "pokemon_egg_moves": "Trứng",
+  "pokemon_tutor_moves": "Gia sư",
+  "pokemon_move_name": "Chiêu",
+  "pokemon_move_method": "Phương pháp",
+  "pokemon_move_level": "Lv.",
+  "pokemon_no_moves": "Không có dữ liệu chiêu thức.",
+  "pokemon_game_data": "Dữ liệu trò chơi",
+  "pokemon_items": "Vật phẩm",
+  "pokemon_versions": "Phiên bản"
 }

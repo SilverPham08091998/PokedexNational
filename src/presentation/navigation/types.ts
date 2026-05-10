@@ -58,6 +58,7 @@ export type ProfileStackParamList = {
   [ScreenName.ChangePasswordNew]: { currentPassword: string };
   [ScreenName.ConfirmEmail]: undefined;
   [ScreenName.ConfirmEmailOTP]: { email: string };
+  [ScreenName.ProfilePokemonDetail]: NavigatorScreenParams<PokemonDetailStackParamList>;
 };
 
 // ─── Screen Props ─────────────────────────────────────────────

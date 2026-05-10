@@ -11,6 +11,7 @@ import {
   ConfirmEmailScreen,
   ConfirmEmailOTPScreen,
 } from '@presentation/screens/profile';
+import PokemonDetailNavigator from './PokemonDetailNavigator';
 
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
 
@@ -23,6 +24,7 @@ const ProfileNavigator: React.FC = () => {
       <Stack.Screen name={ScreenName.ChangePasswordNew} component={ChangePasswordNewScreen} />
       <Stack.Screen name={ScreenName.ConfirmEmail} component={ConfirmEmailScreen} />
       <Stack.Screen name={ScreenName.ConfirmEmailOTP} component={ConfirmEmailOTPScreen} />
+      <Stack.Screen name={ScreenName.ProfilePokemonDetail} component={PokemonDetailNavigator} />
     </Stack.Navigator>
   );
 };

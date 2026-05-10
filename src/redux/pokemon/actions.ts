@@ -51,6 +51,26 @@ export const setFavorites = (favoriteIds: number[]) => ({
   payload: favoriteIds,
 });
 
+// ─── Team ────────────────────────────────────────────────
+export const addToTeam = (pokemonId: number) => ({
+  type: PokemonActionTypes.ADD_TO_TEAM as const,
+  payload: pokemonId,
+});
+
+export const removeFromTeam = (pokemonId: number) => ({
+  type: PokemonActionTypes.REMOVE_FROM_TEAM as const,
+  payload: pokemonId,
+});
+
+export const loadTeam = () => ({
+  type: PokemonActionTypes.LOAD_TEAM as const,
+});
+
+export const setTeam = (teamIds: number[]) => ({
+  type: PokemonActionTypes.SET_TEAM as const,
+  payload: teamIds,
+});
+
 // ─── Filters ────────────────────────────────────────────
 export const setTypeFilter = (typeName: string | null) => ({
   type: PokemonActionTypes.SET_TYPE_FILTER as const,
@@ -94,6 +114,10 @@ export type PokemonAction =
   | ReturnType<typeof toggleFavorite>
   | ReturnType<typeof loadFavorites>
   | ReturnType<typeof setFavorites>
+  | ReturnType<typeof addToTeam>
+  | ReturnType<typeof removeFromTeam>
+  | ReturnType<typeof loadTeam>
+  | ReturnType<typeof setTeam>
   | ReturnType<typeof setTypeFilter>
   | ReturnType<typeof setSortOrder>
   | ReturnType<typeof clearFilters>

@@ -10,4 +10,5 @@ export { default as EvolutionSection } from './EvolutionSection';
 export { default as EvolutionStageItem } from './EvolutionStageItem';
 export { default as LevelConnector } from './LevelConnector';
 export { default as AnimatedStatBar } from './AnimatedStatBar';
+export { default as MovesSection } from './MovesSection';
 export { TYPE_WEAKNESSES, STAT_LABELS, STAT_BAR_COLORS, MAX_STAT } from './constants';

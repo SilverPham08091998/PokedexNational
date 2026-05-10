@@ -13,6 +13,7 @@ interface PokemonGridListProps {
   favoriteIds: number[];
   onPokemonPress: (id: number) => void;
   onToggleFavorite: (id: number) => void;
+  onLongPress?: (pokemon: PokemonListItem) => void;
   isInitialLoading?: boolean;
   isLoadingMore?: boolean;
   ListHeaderComponent?: React.ReactElement;
@@ -23,6 +24,7 @@ const PokemonGridList: React.FC<PokemonGridListProps> = ({
   favoriteIds,
   onPokemonPress,
   onToggleFavorite,
+  onLongPress,
   isInitialLoading = false,
   isLoadingMore = false,
   ListHeaderComponent,
@@ -34,10 +36,11 @@ const PokemonGridList: React.FC<PokemonGridListProps> = ({
         isFavorite={favoriteIds.includes(item.id)}
         onPress={onPokemonPress}
         onToggleFavorite={onToggleFavorite}
+        onLongPress={onLongPress}
         index={index}
       />
     ),
-    [favoriteIds, onPokemonPress, onToggleFavorite],
+    [favoriteIds, onPokemonPress, onToggleFavorite, onLongPress],
   );
 
   if (isInitialLoading) {

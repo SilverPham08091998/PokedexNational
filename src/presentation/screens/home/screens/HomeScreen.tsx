@@ -8,6 +8,7 @@ import {
   clearFilters,
   fetchPokemonRequest,
   loadFavorites,
+  loadTeam,
   setSortOrder,
   setTypeFilter,
   toggleFavorite,
@@ -16,6 +17,7 @@ import { searchPokemonUseCase } from '@di/container';
 import type { SortOrder } from '@redux/pokemon/types';
 import {
   PokemonGridList,
+  PokemonQuickSheet,
   ScreenContainer,
   SortOverlay,
   TypeFilterOverlay,
@@ -36,10 +38,12 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const [query, setQuery] = useState('');
   const [showTypeFilter, setShowTypeFilter] = useState(false);
   const [showSortOverlay, setShowSortOverlay] = useState(false);
+  const [quickSheetPokemon, setQuickSheetPokemon] = useState<PokemonListItem | null>(null);
 
-  // Load favorites on mount
+  // Load favorites and team on mount
   useEffect(() => {
     dispatch(loadFavorites());
+    dispatch(loadTeam());
   }, [dispatch]);
 
   // Progressively load all regions
@@ -125,6 +129,14 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
     [dispatch],
   );
 
+  const handleLongPress = useCallback((pokemon: PokemonListItem) => {
+    setQuickSheetPokemon(pokemon);
+  }, []);
+
+  const handleCloseQuickSheet = useCallback(() => {
+    setQuickSheetPokemon(null);
+  }, []);
+
   const loadedCount = allPokemon.length;
 
   return (
@@ -143,6 +155,7 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
         favoriteIds={favoriteIds}
         onPokemonPress={handlePokemonPress}
         onToggleFavorite={handleToggleFavorite}
+        onLongPress={handleLongPress}
         isInitialLoading={isLoadingList && loadedCount === 0}
         isLoadingMore={isLoadingList && loadedCount > 0}
       />
@@ -158,6 +171,12 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
         selectedOrder={sortOrder}
         onSelectOrder={handleSortSelect}
         onClose={() => setShowSortOverlay(false)}
+      />
+
+      <PokemonQuickSheet
+        pokemon={quickSheetPokemon}
+        visible={quickSheetPokemon !== null}
+        onClose={handleCloseQuickSheet}
       />
     </ScreenContainer>
   );

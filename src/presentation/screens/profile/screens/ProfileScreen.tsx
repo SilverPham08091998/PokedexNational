@@ -1,16 +1,17 @@
 // Presentation - Profile Screen (Main profile with settings menu)
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '@lib/hooks';
 import { signOutRequest } from '@redux/auth/actions';
 import { Colors, Spacing } from '@commons';
-import { GlobalConfirm, GlobalError, ScreenContainer } from '@presentation/components';
+import { GlobalConfirm, GlobalError, ScreenContainer, TeamSection } from '@presentation/components';
 import { ProfileStackScreenProps } from '@presentation/navigation/types';
 import { ScreenName } from '@presentation/navigation/screenName';
 import { useBiometricAuth } from '@presentation/hooks';
 import { isWelcomeCompleted, setWelcomeCompleted } from '@infrastructure/storage';
 import en from '@locales/en.json';
+import { PokemonListItem } from '@domain/entities/Pokemon';
 import ProfileHeader from '../components/ProfileHeader';
 import ProfileSettings from '../components/ProfileSettings';
 
@@ -19,6 +20,7 @@ type Props = ProfileStackScreenProps<ScreenName.ProfileMain>;
 const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
+  const { teamIds, pokemonByRegion } = useAppSelector((state) => state.pokemon);
   const { isAvailable, isEnabled, biometryLabel, biometryIcon, enableBiometric, disableBiometric } =
     useBiometricAuth();
 
@@ -30,6 +32,12 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     // value=true → user wants to see welcome again → mark welcome as NOT completed
     setWelcomeCompleted(!value);
   }, []);
+
+  // Resolve PokemonListItem for each teamId from loaded region data
+  const teamPokemon = useMemo<(PokemonListItem | undefined)[]>(() => {
+    const allPokemon: PokemonListItem[] = Object.values(pokemonByRegion).flat();
+    return teamIds.map((id) => allPokemon.find((p) => p.id === id));
+  }, [teamIds, pokemonByRegion]);
 
   const handleSignOut = () => {
     GlobalConfirm.show({
@@ -68,6 +76,16 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     [biometryLabel, biometryIcon, enableBiometric, disableBiometric, user],
   );
 
+  const handleTeamSlotPress = useCallback(
+    (pokemon: PokemonListItem) => {
+      navigation.navigate(ScreenName.ProfilePokemonDetail, {
+        screen: ScreenName.PokemonDetailMain,
+        params: { pokemonId: pokemon.id },
+      });
+    },
+    [navigation],
+  );
+
   return (
     <ScreenContainer
       backgroundColor={Colors.background}
@@ -76,6 +94,8 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       contentStyle={styles.content}
     >
       <ProfileHeader displayName={user?.displayName} email={user?.email} />
+
+      <TeamSection teamPokemon={teamPokemon} onSlotPress={handleTeamSlotPress} />
 
       <ProfileSettings
         onChangeName={() => navigation.navigate(ScreenName.ChangeName)}

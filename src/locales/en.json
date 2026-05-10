@@ -162,5 +162,17 @@
   "pokemon_genderless": "Genderless",
   "pokemon_evolutions": "Evolutions",
   "pokemon_level": "Level {level}",
-  "pokemon_description_unavailable": "No description available."
+  "pokemon_description_unavailable": "No description available.",
+  "pokemon_moves": "Moves",
+  "pokemon_tm_hm": "TM & HM",
+  "pokemon_level_up_moves": "Level Up",
+  "pokemon_egg_moves": "Egg",
+  "pokemon_tutor_moves": "Tutor",
+  "pokemon_move_name": "Move",
+  "pokemon_move_method": "Method",
+  "pokemon_move_level": "Lv.",
+  "pokemon_no_moves": "No moves data available.",
+  "pokemon_game_data": "Game Data",
+  "pokemon_items": "Items",
+  "pokemon_versions": "Versions"
 }
