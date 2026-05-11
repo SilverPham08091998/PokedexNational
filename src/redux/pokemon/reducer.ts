@@ -2,30 +2,21 @@
 import { Pokemon, PokemonListItem } from '@domain/entities/Pokemon';
 import { PokemonActionTypes, SortOrder } from './types';
 import { PokemonAction } from './actions';
+import { TeamSlot, defaultEVs, defaultIVs, totalEVs, isMegaStone, isZCrystal, EV_MAX_TOTAL, TEAM_MOVES_MAX } from '@domain/entities/TeamSlot';
 
 export const TEAM_MAX_SIZE = 6;
 
 export interface PokemonState {
-  /** Pokémon lists keyed by region ID */
   pokemonByRegion: Record<number, PokemonListItem[]>;
-  /** Currently selected region ID */
   selectedRegionId: number;
-  /** Detailed Pokémon data keyed by ID */
   pokemonDetails: Record<number, Pokemon>;
-  /** Favorite Pokémon IDs */
   favoriteIds: number[];
-  /** Team Pokémon IDs (max 6) */
-  teamIds: number[];
-  /** Active type filter (null = no filter) */
+  teamSlots: TeamSlot[];
   typeFilter: string | null;
-  /** Sort order */
   sortOrder: SortOrder;
-  /** Search query */
   searchQuery: string;
-  /** Loading states */
   isLoadingList: boolean;
   isLoadingDetail: boolean;
-  /** Error */
   error: string | null;
 }
 
@@ -34,7 +25,7 @@ const initialState: PokemonState = {
   selectedRegionId: 1,
   pokemonDetails: {},
   favoriteIds: [],
-  teamIds: [],
+  teamSlots: [],
   typeFilter: null,
   sortOrder: 'number_asc',
   searchQuery: '',
@@ -100,20 +91,77 @@ export const pokemonReducer = (
     // ─── Team ────────────────────────────────────────────
     case PokemonActionTypes.ADD_TO_TEAM: {
       const id = action.payload;
-      if (state.teamIds.includes(id) || state.teamIds.length >= TEAM_MAX_SIZE) {
-        return state;
-      }
-      return { ...state, teamIds: [...state.teamIds, id] };
+      const alreadyIn = state.teamSlots.some((s) => s.pokemonId === id);
+      if (alreadyIn || state.teamSlots.length >= TEAM_MAX_SIZE) return state;
+      const newSlot: TeamSlot = {
+        pokemonId: id,
+        heldItem: null,
+        moves: [],
+        evs: defaultEVs(),
+        ivs: defaultIVs(),
+      };
+      return { ...state, teamSlots: [...state.teamSlots, newSlot] };
     }
 
     case PokemonActionTypes.REMOVE_FROM_TEAM:
       return {
         ...state,
-        teamIds: state.teamIds.filter((id) => id !== action.payload),
+        teamSlots: state.teamSlots.filter((s) => s.pokemonId !== action.payload),
       };
 
     case PokemonActionTypes.SET_TEAM:
-      return { ...state, teamIds: action.payload };
+      return { ...state, teamSlots: action.payload };
+
+    case PokemonActionTypes.SET_SLOT_ITEM: {
+      const { slotIndex, item } = action.payload;
+      if (item) {
+        const otherSlots = state.teamSlots.filter((_, i) => i !== slotIndex);
+        if (isMegaStone(item) && otherSlots.some((s) => s.heldItem && isMegaStone(s.heldItem))) {
+          return state;
+        }
+        if (isZCrystal(item) && otherSlots.some((s) => s.heldItem && isZCrystal(s.heldItem))) {
+          return state;
+        }
+      }
+      return {
+        ...state,
+        teamSlots: state.teamSlots.map((slot, i) =>
+          i === slotIndex ? { ...slot, heldItem: item } : slot,
+        ),
+      };
+    }
+
+    case PokemonActionTypes.SET_SLOT_MOVES: {
+      const { slotIndex, moves } = action.payload;
+      if (moves.length > TEAM_MOVES_MAX) return state;
+      return {
+        ...state,
+        teamSlots: state.teamSlots.map((slot, i) =>
+          i === slotIndex ? { ...slot, moves } : slot,
+        ),
+      };
+    }
+
+    case PokemonActionTypes.SET_SLOT_EVS: {
+      const { slotIndex, evs } = action.payload;
+      if (totalEVs(evs) > EV_MAX_TOTAL) return state;
+      return {
+        ...state,
+        teamSlots: state.teamSlots.map((slot, i) =>
+          i === slotIndex ? { ...slot, evs } : slot,
+        ),
+      };
+    }
+
+    case PokemonActionTypes.SET_SLOT_IVS: {
+      const { slotIndex, ivs } = action.payload;
+      return {
+        ...state,
+        teamSlots: state.teamSlots.map((slot, i) =>
+          i === slotIndex ? { ...slot, ivs } : slot,
+        ),
+      };
+    }
 
     // ─── Filters ─────────────────────────────────────────
     case PokemonActionTypes.SET_TYPE_FILTER:

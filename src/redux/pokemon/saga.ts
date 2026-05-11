@@ -2,6 +2,7 @@
 import { call, put, select, takeLatest } from 'redux-saga/effects';
 import { REGIONS } from '@domain/entities/Region';
 import { Pokemon, PokemonListItem } from '@domain/entities/Pokemon';
+import { TeamSlot } from '@domain/entities/TeamSlot';
 import { getPokemonDetailUseCase, getPokemonListUseCase } from '@di/container';
 import { PokemonActionTypes } from './types';
 import {
@@ -14,43 +15,38 @@ import {
   removeFromTeam,
   setFavorites,
   setTeam,
+  setSlotItem,
+  setSlotMoves,
+  setSlotEVs,
+  setSlotIVs,
   toggleFavorite,
 } from './actions';
 import { RootState } from '../rootReducer';
 
-// ─── MMKV helpers for favorites persistence ─────────────
 import { MMKV } from 'react-native-mmkv';
 
 const storage = new MMKV({ id: 'pokemon-favorites' });
 const FAVORITES_KEY = 'favorite_ids';
-const TEAM_KEY = 'team_ids';
+const TEAM_SLOTS_KEY = 'team_slots';
 
 function loadFavoritesFromStorage(): number[] {
   const raw = storage.getString(FAVORITES_KEY);
   if (!raw) return [];
-  try {
-    return JSON.parse(raw) as number[];
-  } catch {
-    return [];
-  }
+  try { return JSON.parse(raw) as number[]; } catch { return []; }
 }
 
 function saveFavoritesToStorage(ids: number[]) {
   storage.set(FAVORITES_KEY, JSON.stringify(ids));
 }
 
-function loadTeamFromStorage(): number[] {
-  const raw = storage.getString(TEAM_KEY);
+function loadTeamSlotsFromStorage(): TeamSlot[] {
+  const raw = storage.getString(TEAM_SLOTS_KEY);
   if (!raw) return [];
-  try {
-    return JSON.parse(raw) as number[];
-  } catch {
-    return [];
-  }
+  try { return JSON.parse(raw) as TeamSlot[]; } catch { return []; }
 }
 
-function saveTeamToStorage(ids: number[]) {
-  storage.set(TEAM_KEY, JSON.stringify(ids));
+function saveTeamSlotsToStorage(slots: TeamSlot[]) {
+  storage.set(TEAM_SLOTS_KEY, JSON.stringify(slots));
 }
 
 // ─── Sagas ──────────────────────────────────────────────
@@ -58,18 +54,13 @@ function saveTeamToStorage(ids: number[]) {
 function* fetchPokemonSaga(action: ReturnType<typeof fetchPokemonRequest>) {
   try {
     const { startId, endId } = action.payload;
-
-    // Find region by range
     const region = REGIONS.find((r) => r.startId === startId && r.endId === endId);
     const regionId = region?.id ?? 0;
-
-    // Call through Use Case (clean architecture)
     const pokemon: PokemonListItem[] = yield call(
       [getPokemonListUseCase, getPokemonListUseCase.execute],
       startId,
       endId,
     );
-
     yield put(fetchPokemonSuccess(regionId, pokemon));
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to fetch Pokémon';
@@ -79,7 +70,6 @@ function* fetchPokemonSaga(action: ReturnType<typeof fetchPokemonRequest>) {
 
 function* fetchPokemonDetailSaga(action: { type: string; payload: number }) {
   try {
-    // Call through Use Case (clean architecture)
     const pokemon: Pokemon = yield call(
       [getPokemonDetailUseCase, getPokemonDetailUseCase.execute],
       action.payload,
@@ -97,21 +87,26 @@ function* loadFavoritesSaga() {
 }
 
 function* toggleFavoriteSaga(_action: ReturnType<typeof toggleFavorite>) {
-  // After reducer has updated, persist to MMKV
   const favoriteIds: number[] = yield select((state: RootState) => state.pokemon.favoriteIds);
   saveFavoritesToStorage(favoriteIds);
 }
 
 function* loadTeamSaga() {
-  const ids = loadTeamFromStorage();
-  yield put(setTeam(ids));
+  const slots = loadTeamSlotsFromStorage();
+  yield put(setTeam(slots));
 }
 
 function* persistTeamSaga(
-  _action: ReturnType<typeof addToTeam> | ReturnType<typeof removeFromTeam>,
+  _action:
+    | ReturnType<typeof addToTeam>
+    | ReturnType<typeof removeFromTeam>
+    | ReturnType<typeof setSlotItem>
+    | ReturnType<typeof setSlotMoves>
+    | ReturnType<typeof setSlotEVs>
+    | ReturnType<typeof setSlotIVs>,
 ) {
-  const teamIds: number[] = yield select((state: RootState) => state.pokemon.teamIds);
-  saveTeamToStorage(teamIds);
+  const teamSlots: TeamSlot[] = yield select((state: RootState) => state.pokemon.teamSlots);
+  saveTeamSlotsToStorage(teamSlots);
 }
 
 // ─── Watcher ────────────────────────────────────────────
@@ -123,4 +118,8 @@ export function* pokemonSaga() {
   yield takeLatest(PokemonActionTypes.LOAD_TEAM, loadTeamSaga);
   yield takeLatest(PokemonActionTypes.ADD_TO_TEAM, persistTeamSaga);
   yield takeLatest(PokemonActionTypes.REMOVE_FROM_TEAM, persistTeamSaga);
+  yield takeLatest(PokemonActionTypes.SET_SLOT_ITEM, persistTeamSaga);
+  yield takeLatest(PokemonActionTypes.SET_SLOT_MOVES, persistTeamSaga);
+  yield takeLatest(PokemonActionTypes.SET_SLOT_EVS, persistTeamSaga);
+  yield takeLatest(PokemonActionTypes.SET_SLOT_IVS, persistTeamSaga);
 }

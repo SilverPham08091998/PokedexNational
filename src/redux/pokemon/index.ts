@@ -15,6 +15,10 @@ export {
   addToTeam,
   removeFromTeam,
   loadTeam,
+  setSlotItem,
+  setSlotMoves,
+  setSlotEVs,
+  setSlotIVs,
 } from './actions';
 export { PokemonActionTypes } from './types';
 export type { SortOrder } from './types';

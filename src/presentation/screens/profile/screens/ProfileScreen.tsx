@@ -20,24 +20,21 @@ type Props = ProfileStackScreenProps<ScreenName.ProfileMain>;
 const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
-  const { teamIds, pokemonByRegion } = useAppSelector((state) => state.pokemon);
+  const { teamSlots, pokemonByRegion } = useAppSelector((state) => state.pokemon);
   const { isAvailable, isEnabled, biometryLabel, biometryIcon, enableBiometric, disableBiometric } =
     useBiometricAuth();
 
-  // Show Welcome on next launch — true means "will show welcome", i.e. welcome NOT completed
   const [showWelcome, setShowWelcome] = useState(() => !isWelcomeCompleted());
 
   const handleToggleShowWelcome = useCallback((value: boolean) => {
     setShowWelcome(value);
-    // value=true → user wants to see welcome again → mark welcome as NOT completed
     setWelcomeCompleted(!value);
   }, []);
 
-  // Resolve PokemonListItem for each teamId from loaded region data
-  const teamPokemon = useMemo<(PokemonListItem | undefined)[]>(() => {
+  const pokemonBySlot = useMemo<(PokemonListItem | undefined)[]>(() => {
     const allPokemon: PokemonListItem[] = Object.values(pokemonByRegion).flat();
-    return teamIds.map((id) => allPokemon.find((p) => p.id === id));
-  }, [teamIds, pokemonByRegion]);
+    return teamSlots.map((s) => allPokemon.find((p) => p.id === s.pokemonId));
+  }, [teamSlots, pokemonByRegion]);
 
   const handleSignOut = () => {
     GlobalConfirm.show({
@@ -77,11 +74,9 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   );
 
   const handleTeamSlotPress = useCallback(
-    (pokemon: PokemonListItem) => {
-      navigation.navigate(ScreenName.ProfilePokemonDetail, {
-        screen: ScreenName.PokemonDetailMain,
-        params: { pokemonId: pokemon.id },
-      });
+    (slotIndex: number, pokemonId?: number) => {
+      if (pokemonId === undefined) return;
+      navigation.navigate(ScreenName.TeamBuilder, { slotIndex, pokemonId });
     },
     [navigation],
   );
@@ -95,7 +90,11 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     >
       <ProfileHeader displayName={user?.displayName} email={user?.email} />
 
-      <TeamSection teamPokemon={teamPokemon} onSlotPress={handleTeamSlotPress} />
+      <TeamSection
+        teamSlots={teamSlots}
+        pokemonBySlot={pokemonBySlot}
+        onSlotPress={handleTeamSlotPress}
+      />
 
       <ProfileSettings
         onChangeName={() => navigation.navigate(ScreenName.ChangeName)}

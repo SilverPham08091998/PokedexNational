@@ -1,5 +1,8 @@
 // Redux - Pokemon Actions
 import { PokemonActionTypes, SortOrder } from './types';
+import { TeamSlot, EVStats, IVStats } from '@domain/entities/TeamSlot';
+import { GameItem } from '@domain/entities/GameData';
+import { PokemonMove } from '@domain/entities/Pokemon';
 
 // ─── Fetch Pokémon by range ─────────────────────────────
 export const fetchPokemonRequest = (startId: number, endId: number) => ({
@@ -66,9 +69,29 @@ export const loadTeam = () => ({
   type: PokemonActionTypes.LOAD_TEAM as const,
 });
 
-export const setTeam = (teamIds: number[]) => ({
+export const setTeam = (teamSlots: TeamSlot[]) => ({
   type: PokemonActionTypes.SET_TEAM as const,
-  payload: teamIds,
+  payload: teamSlots,
+});
+
+export const setSlotItem = (slotIndex: number, item: GameItem | null) => ({
+  type: PokemonActionTypes.SET_SLOT_ITEM as const,
+  payload: { slotIndex, item },
+});
+
+export const setSlotMoves = (slotIndex: number, moves: PokemonMove[]) => ({
+  type: PokemonActionTypes.SET_SLOT_MOVES as const,
+  payload: { slotIndex, moves },
+});
+
+export const setSlotEVs = (slotIndex: number, evs: EVStats) => ({
+  type: PokemonActionTypes.SET_SLOT_EVS as const,
+  payload: { slotIndex, evs },
+});
+
+export const setSlotIVs = (slotIndex: number, ivs: IVStats) => ({
+  type: PokemonActionTypes.SET_SLOT_IVS as const,
+  payload: { slotIndex, ivs },
 });
 
 // ─── Filters ────────────────────────────────────────────
@@ -118,6 +141,10 @@ export type PokemonAction =
   | ReturnType<typeof removeFromTeam>
   | ReturnType<typeof loadTeam>
   | ReturnType<typeof setTeam>
+  | ReturnType<typeof setSlotItem>
+  | ReturnType<typeof setSlotMoves>
+  | ReturnType<typeof setSlotEVs>
+  | ReturnType<typeof setSlotIVs>
   | ReturnType<typeof setTypeFilter>
   | ReturnType<typeof setSortOrder>
   | ReturnType<typeof clearFilters>

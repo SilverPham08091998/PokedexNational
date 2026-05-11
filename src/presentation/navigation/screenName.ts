@@ -48,6 +48,7 @@ export enum ScreenName {
   ConfirmEmail = 'ConfirmEmail',
   ConfirmEmailOTP = 'ConfirmEmailOTP',
   ProfilePokemonDetail = 'ProfilePokemonDetail',
+  TeamBuilder = 'TeamBuilder',
 
   // Pokemon Detail (independent stack, reused in multiple navigators)
   PokemonDetailMain = 'PokemonDetailMain',

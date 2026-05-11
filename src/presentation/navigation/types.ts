@@ -59,28 +59,25 @@ export type ProfileStackParamList = {
   [ScreenName.ConfirmEmail]: undefined;
   [ScreenName.ConfirmEmailOTP]: { email: string };
   [ScreenName.ProfilePokemonDetail]: NavigatorScreenParams<PokemonDetailStackParamList>;
+  [ScreenName.TeamBuilder]: { slotIndex: number; pokemonId: number };
 };
 
 // ─── Screen Props ─────────────────────────────────────────────
-// Root
 export type RootScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<
   RootStackParamList,
   T
 >;
 
-// Auth — nested inside Root
 export type AuthScreenProps<T extends keyof AuthStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<AuthStackParamList, T>,
   NativeStackScreenProps<RootStackParamList>
 >;
 
-// Main tabs — nested inside Root
 export type MainTabScreenProps<T extends keyof MainTabParamList> = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, T>,
   NativeStackScreenProps<RootStackParamList>
 >;
 
-// Home stack — nested inside Main tab
 export type HomeStackScreenProps<T extends keyof HomeStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<HomeStackParamList, T>,
   CompositeScreenProps<
@@ -89,7 +86,6 @@ export type HomeStackScreenProps<T extends keyof HomeStackParamList> = Composite
   >
 >;
 
-// Region stack — nested inside Main tab
 export type RegionStackScreenProps<T extends keyof RegionStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<RegionStackParamList, T>,
   CompositeScreenProps<
@@ -98,7 +94,6 @@ export type RegionStackScreenProps<T extends keyof RegionStackParamList> = Compo
   >
 >;
 
-// Favorites stack — nested inside Main tab
 export type FavoritesStackScreenProps<T extends keyof FavoritesStackParamList> =
   CompositeScreenProps<
     NativeStackScreenProps<FavoritesStackParamList, T>,
@@ -108,7 +103,6 @@ export type FavoritesStackScreenProps<T extends keyof FavoritesStackParamList> =
     >
   >;
 
-// Profile stack — nested inside Main tab
 export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<ProfileStackParamList, T>,
   CompositeScreenProps<
@@ -117,6 +111,5 @@ export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> = Com
   >
 >;
 
-// Pokemon Detail stack — can be nested inside any tab navigator
 export type PokemonDetailScreenProps<T extends keyof PokemonDetailStackParamList> =
   NativeStackScreenProps<PokemonDetailStackParamList, T>;

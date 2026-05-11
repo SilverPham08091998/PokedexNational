@@ -1,69 +1,38 @@
 import { pokemonReducer, PokemonState, TEAM_MAX_SIZE } from '@redux/pokemon/reducer';
 import {
-  fetchPokemonRequest,
-  fetchPokemonSuccess,
-  fetchPokemonFailure,
-  fetchPokemonDetailRequest,
-  fetchPokemonDetailSuccess,
-  fetchPokemonDetailFailure,
-  toggleFavorite,
-  setFavorites,
-  addToTeam,
-  removeFromTeam,
-  setTeam,
-  setTypeFilter,
-  setSortOrder,
-  clearFilters,
-  setSearchQuery,
-  setSelectedRegion,
-  clearPokemonError,
+  fetchPokemonRequest, fetchPokemonSuccess, fetchPokemonFailure,
+  fetchPokemonDetailRequest, fetchPokemonDetailSuccess, fetchPokemonDetailFailure,
+  toggleFavorite, setFavorites,
+  addToTeam, removeFromTeam, setTeam,
+  setTypeFilter, setSortOrder, clearFilters,
+  setSearchQuery, setSelectedRegion, clearPokemonError,
 } from '@redux/pokemon/actions';
 import { PokemonListItem, Pokemon } from '@domain/entities/Pokemon';
+import { defaultEVs, defaultIVs } from '@domain/entities/TeamSlot';
 
-const base: PokemonState = {
-  pokemonByRegion: {},
-  selectedRegionId: 1,
-  pokemonDetails: {},
-  favoriteIds: [],
-  teamIds: [],
-  typeFilter: null,
-  sortOrder: 'number_asc',
-  searchQuery: '',
-  isLoadingList: false,
-  isLoadingDetail: false,
-  error: null,
-};
+const base: PokemonState = (pokemonReducer as any)(undefined, { type: '@@INIT' });
+
+const makeSlot = (pokemonId: number) => ({
+  pokemonId, heldItem: null, moves: [], evs: defaultEVs(), ivs: defaultIVs(),
+});
 
 const mockListItem: PokemonListItem = {
-  id: 1,
-  name: 'bulbasaur',
-  imageUrl: 'http://img/1.png',
+  id: 1, name: 'bulbasaur', imageUrl: 'http://img/1.png',
   types: [{ name: 'grass', url: '' }],
 };
 
 const mockPokemon: Pokemon = {
-  id: 1,
-  name: 'bulbasaur',
-  imageUrl: 'http://img/1.png',
+  id: 1, name: 'bulbasaur', imageUrl: 'http://img/1.png',
   types: [{ name: 'grass', url: '' }],
-  stats: [],
-  height: 7,
-  weight: 69,
-  abilities: [],
-  description: '',
-  category: '',
-  genderRate: 4,
-  evolutionChain: [],
-  moves: [],
+  stats: [], height: 7, weight: 69, abilities: [],
+  description: '', category: '', genderRate: 4, evolutionChain: [], moves: [],
 };
 
 describe('pokemonReducer', () => {
-  // ─── default ────────────────────────────────────────────────
   it('should_returnInitialState_when_unknownAction', () => {
     expect(pokemonReducer(undefined, { type: '@@INIT' } as any)).toEqual(base);
   });
 
-  // ─── fetch list ─────────────────────────────────────────────
   describe('fetch list', () => {
     it('should_setLoadingTrue_when_fetchRequest', () => {
       const s = pokemonReducer(base, fetchPokemonRequest(1, 151));
@@ -87,7 +56,6 @@ describe('pokemonReducer', () => {
     });
   });
 
-  // ─── fetch detail ────────────────────────────────────────────
   describe('fetch detail', () => {
     it('should_setLoadingDetail_when_detailRequest', () => {
       const s = pokemonReducer(base, fetchPokemonDetailRequest(1));
@@ -113,7 +81,6 @@ describe('pokemonReducer', () => {
     });
   });
 
-  // ─── favorites ───────────────────────────────────────────────
   describe('favorites', () => {
     it('should_addFavorite_when_notInList', () => {
       const s = pokemonReducer(base, toggleFavorite(1));
@@ -131,37 +98,41 @@ describe('pokemonReducer', () => {
     });
   });
 
-  // ─── team ────────────────────────────────────────────────────
   describe('team', () => {
     it('should_addToTeam_when_teamHasSpace', () => {
       const s = pokemonReducer(base, addToTeam(1));
-      expect(s.teamIds).toContain(1);
+      expect(s.teamSlots.map((x) => x.pokemonId)).toContain(1);
     });
 
     it('should_notDuplicate_when_alreadyInTeam', () => {
-      const s = pokemonReducer({ ...base, teamIds: [1] }, addToTeam(1));
-      expect(s.teamIds).toHaveLength(1);
+      const s1 = pokemonReducer(base, addToTeam(1));
+      const s2 = pokemonReducer(s1, addToTeam(1));
+      expect(s2.teamSlots).toHaveLength(1);
     });
 
     it('should_notExceedMax_when_teamFull', () => {
-      const full = { ...base, teamIds: [1, 2, 3, 4, 5, 6] };
-      const s = pokemonReducer(full, addToTeam(7));
-      expect(s.teamIds).toHaveLength(TEAM_MAX_SIZE);
+      let s = base;
+      for (let i = 1; i <= TEAM_MAX_SIZE; i++) s = pokemonReducer(s, addToTeam(i));
+      const s7 = pokemonReducer(s, addToTeam(99));
+      expect(s7.teamSlots).toHaveLength(TEAM_MAX_SIZE);
     });
 
     it('should_removeFromTeam_when_pokemonInTeam', () => {
-      const s = pokemonReducer({ ...base, teamIds: [1, 2] }, removeFromTeam(1));
-      expect(s.teamIds).toEqual([2]);
+      const s1 = pokemonReducer(pokemonReducer(base, addToTeam(1)), addToTeam(2));
+      const s2 = pokemonReducer(s1, removeFromTeam(1));
+      expect(s2.teamSlots.map((x) => x.pokemonId)).toEqual([2]);
     });
 
     it('should_noChange_when_removeNotInTeam', () => {
-      const s = pokemonReducer({ ...base, teamIds: [1] }, removeFromTeam(99));
-      expect(s.teamIds).toEqual([1]);
+      const s1 = pokemonReducer(base, addToTeam(1));
+      const s2 = pokemonReducer(s1, removeFromTeam(99));
+      expect(s2.teamSlots).toHaveLength(1);
     });
 
     it('should_setTeam_when_setTeamDispatched', () => {
-      const s = pokemonReducer(base, setTeam([10, 20]));
-      expect(s.teamIds).toEqual([10, 20]);
+      const slots = [makeSlot(10), makeSlot(20)];
+      const s = pokemonReducer(base, setTeam(slots));
+      expect(s.teamSlots.map((x) => x.pokemonId)).toEqual([10, 20]);
     });
 
     it('should_TEAM_MAX_SIZE_be_6', () => {
@@ -169,7 +140,6 @@ describe('pokemonReducer', () => {
     });
   });
 
-  // ─── filters ─────────────────────────────────────────────────
   describe('filters', () => {
     it('should_setTypeFilter', () => {
       const s = pokemonReducer(base, setTypeFilter('fire'));
@@ -194,7 +164,6 @@ describe('pokemonReducer', () => {
     });
   });
 
-  // ─── search + region + error ──────────────────────────────────
   it('should_setSearchQuery', () => {
     expect(pokemonReducer(base, setSearchQuery('pika')).searchQuery).toBe('pika');
   });

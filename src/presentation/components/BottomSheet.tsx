@@ -1,6 +1,6 @@
 // Presentation - BottomSheet Wrapper (powered by @gorhom/bottom-sheet + Reanimated)
 import React, { useCallback, useMemo, useRef, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, ViewStyle } from 'react-native';
 import GorhomBottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { Colors, Spacing } from '@commons';
@@ -10,14 +10,14 @@ interface BottomSheetProps {
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
-  /** Snap points as percentage strings. Default ['70%'] */
   snapPoints?: (string | number)[];
-  /** Enable dynamic sizing instead of snap points */
   enableDynamicSizing?: boolean;
-  /** Dismiss when tapping backdrop. Default true */
   dismissOnBackdrop?: boolean;
-  /** Enable pan-down-to-close. Default true */
   enablePanDownToClose?: boolean;
+  /** Override the sheet background color/style */
+  backgroundStyle?: ViewStyle;
+  /** Hide the drag handle (useful when banner fills the top) */
+  hideHandle?: boolean;
 }
 
 const BottomSheet: React.FC<BottomSheetProps> = ({
@@ -28,12 +28,12 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
   enableDynamicSizing = false,
   dismissOnBackdrop = true,
   enablePanDownToClose = true,
+  backgroundStyle,
+  hideHandle = false,
 }) => {
   const bottomSheetRef = useRef<GorhomBottomSheet>(null);
-
   const snapPoints = useMemo(() => snapPointsProp ?? ['70%'], [snapPointsProp]);
 
-  // Control visibility
   useEffect(() => {
     if (visible) {
       bottomSheetRef.current?.snapToIndex(0);
@@ -42,7 +42,6 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
     }
   }, [visible]);
 
-  // Backdrop with tap-to-dismiss
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
@@ -56,22 +55,17 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
     [dismissOnBackdrop],
   );
 
-  // Handle indicator
-  const renderHandle = useCallback(
-    () => (
+  const renderHandle = useCallback(() => {
+    if (hideHandle) return <View />;
+    return (
       <View style={styles.handleArea}>
         <View style={styles.handle} />
       </View>
-    ),
-    [],
-  );
+    );
+  }, [hideHandle]);
 
   const handleSheetChange = useCallback(
-    (index: number) => {
-      if (index === -1) {
-        onClose();
-      }
-    },
+    (index: number) => { if (index === -1) onClose(); },
     [onClose],
   );
 
@@ -86,7 +80,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
       enablePanDownToClose={enablePanDownToClose}
       backdropComponent={renderBackdrop}
       handleComponent={renderHandle}
-      backgroundStyle={styles.background}
+      backgroundStyle={[styles.background, backgroundStyle]}
       onChange={handleSheetChange}
       animateOnMount
     >
@@ -112,9 +106,7 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(2),
     backgroundColor: Colors.lightGray,
   },
-  contentContainer: {
-    flex: 1,
-  },
+  contentContainer: { flex: 1 },
 });
 
 export default React.memo(BottomSheet);

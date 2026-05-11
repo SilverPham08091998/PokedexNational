@@ -15,11 +15,15 @@ export enum PokemonActionTypes {
   LOAD_FAVORITES = 'pokemon/LOAD_FAVORITES',
   SET_FAVORITES = 'pokemon/SET_FAVORITES',
 
-  // Team (max 6 Pokémon per user)
+  // Team slots (max 6 Pokémon, each with item/moves/EVs/IVs)
   ADD_TO_TEAM = 'pokemon/ADD_TO_TEAM',
   REMOVE_FROM_TEAM = 'pokemon/REMOVE_FROM_TEAM',
   LOAD_TEAM = 'pokemon/LOAD_TEAM',
   SET_TEAM = 'pokemon/SET_TEAM',
+  SET_SLOT_ITEM = 'pokemon/SET_SLOT_ITEM',
+  SET_SLOT_MOVES = 'pokemon/SET_SLOT_MOVES',
+  SET_SLOT_EVS = 'pokemon/SET_SLOT_EVS',
+  SET_SLOT_IVS = 'pokemon/SET_SLOT_IVS',
 
   // Filters
   SET_TYPE_FILTER = 'pokemon/SET_TYPE_FILTER',
